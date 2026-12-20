@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja"><head><link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="教材アプリ"><meta name="theme-color" content="#1f5fa8"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>漢字・語句ツール</title>
+<meta name="claude:search" content="愛知県公立高校入試の国語に出る漢字・四字熟語・慣用句・ことわざ・語句の学習ツール。ジャンルと番号の範囲をえらんで、一覧プリントやランダムテスト（記号で選ぶ問題・書く問題、答えつき）をA4で作り、PDFで保存できる。うさぎのミミ先生が登場する白黒印刷向けのプリント作成アプリ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121826);--ink:light-dark(#1b2233,#e7ebf3);--sub:light-dark(#566079,#a3adc2);--line:light-dark(#d6dbe6,#2e3850);--card:light-dark(#f6f7fb,#1a2133);--ai:light-dark(#1f3a68,#0f1d36);--on-ai:#ffffff;--acc:light-dark(#c8402a,#ff8a70);--on-acc:light-dark(#ffffff,#1b0d08);--soft:light-dark(#e9edf6,#243049)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;overflow-x:clip}
+header{background:var(--ai);color:var(--on-ai)}
+.hin{max-width:1100px;margin:0 auto;padding:18px 16px;display:flex;gap:16px;align-items:center}
+.hin img{width:84px;height:84px;border-radius:14px;background:#fff;flex:none}
+header h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.1}
+header p{margin:6px 0 0;font-size:14px;opacity:.9}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 60px}
+section,details.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+h2{margin:0 0 10px;font-size:19px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-size:15px;margin-right:8px}
+summary{cursor:pointer;font-weight:700}
+.gen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.g{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.g label.t{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer;min-height:32px}
+.g .r{font-size:14px;color:var(--sub);margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--acc)}
+input[type=number]{width:74px;font:inherit;font-size:16px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+select{font:inherit;font-size:16px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+button{font:inherit;cursor:pointer;border:1.5px solid var(--acc);background:var(--bg);color:var(--acc);border-radius:8px;padding:9px 16px;min-height:44px}
+button.p{background:var(--acc);color:var(--on-acc);font-weight:700}
+button.c{min-height:36px;padding:4px 12px;font-size:14px;border-radius:20px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:10px 0}
+.row>label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.lab{font-weight:700;color:var(--sub);font-size:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.two>section{margin:0}
+.cnt{font-size:26px;font-weight:700;color:var(--acc)}
+.note{font-size:13.5px;color:var(--sub)}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+table.pv{border-collapse:collapse;width:100%;font-size:14px}
+table.pv th,table.pv td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+table.pv th{background:var(--soft);position:sticky;top:0}
+#bar{display:none;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0 8px}
+#msg{font-size:14px;color:var(--sub)}
+#sheet{display:none;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tr{font-size:14px;line-height:1.7}
+.tr td,.tr th{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+/* ===== A4の紙（白黒） ===== */
+.pg{width:210mm;height:297mm;padding:11mm 12mm 13mm;margin:0 auto 12px;background:#fff;color:#000;position:relative;overflow:hidden;display:flex;flex-direction:column;font:10.5pt/1.45 "BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.pg .hd{flex:none}
+.pg .bdy{flex:1;display:flex;gap:6mm;overflow:hidden;min-height:0}
+.pg .col{flex:1;overflow:hidden;min-height:0}
+.pg .ft{position:absolute;left:12mm;right:12mm;bottom:5mm;font-size:8pt;display:flex;justify-content:space-between}
+.pg h3{margin:0;font-size:16pt;line-height:1.25}
+.pg .top{display:flex;gap:4mm;align-items:center;margin-bottom:2mm}
+.pg .top img{width:17mm;height:17mm;flex:none}
+.pg .top .tt{flex:1}
+.pg .say{border:1.2px solid #000;border-radius:3mm;padding:1.2mm 3mm;font-size:9.5pt;max-width:78mm;position:relative}
+.pg .meta{display:flex;gap:8mm;align-items:flex-end;font-size:10.5pt;margin:1mm 0 2mm}
+.pg .meta .nm{flex:1;border-bottom:1px solid #000;padding-bottom:.6mm}
+.pg .rg{font-size:9pt;border:1px solid #000;padding:1.2mm 2.5mm;margin-bottom:2.5mm}
+.pg .mini{font-size:9pt;border-bottom:1px solid #000;padding-bottom:1mm;margin-bottom:2.5mm;display:flex;justify-content:space-between}
+.pg .gh{font-weight:700;font-size:11.5pt;border-left:2.5mm solid #000;padding-left:2mm;margin:1.5mm 0 1.2mm;display:flex;justify-content:space-between;align-items:baseline;gap:3mm}
+.pg .gh small{font-weight:400;font-size:8.5pt}
+.pg table.l{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:2mm}
+.pg table.l th,.pg table.l td{border:1px solid #000;padding:1mm 1.8mm;text-align:left;vertical-align:middle}
+.pg table.l th{font-weight:700;font-size:9pt;background:#fff;border-bottom:1.6px solid #000}
+.pg table.l td.no{width:7mm;text-align:right;font-size:9pt}
+.pg table.l td.ck{width:6mm}
+.pg table.l td.w{font-weight:700;white-space:nowrap}
+.pg table.l td.yo{font-size:8.5pt;white-space:nowrap}
+.pg table.l td.bk{height:9mm}
+.pg table.l td.hn small{font-size:8pt;color:#000}
+.pg table.l td.sm{font-size:9pt}
+.pg table.l u{text-decoration:none;border-bottom:1.3px solid #000}
+.pg .sec{font-weight:700;font-size:11pt;margin:1mm 0 1.5mm;border-left:2.5mm solid #000;padding-left:2mm}
+.pg .q{display:flex;gap:2mm;align-items:flex-start;padding:1.6mm 0;border-bottom:1px dotted #888}
+.pg .q .no{min-width:7mm;text-align:right;font-weight:700}
+.pg .q .bd{flex:1;min-width:0}
+.pg .q .tg{display:inline-block;border:1px solid #000;border-radius:1mm;font-size:7.5pt;padding:0 1mm;margin-right:1.5mm;vertical-align:1px}
+.pg .q u{text-decoration:none;border-bottom:1.3px solid #000}
+.pg .q .op{display:grid;gap:.4mm 4mm;margin-top:.8mm;font-size:10pt}
+.pg .q .op.c4{grid-template-columns:repeat(4,auto);justify-content:start}
+.pg .q .op.c2{grid-template-columns:1fr 1fr}
+.pg .q .op.c1{grid-template-columns:1fr}
+.pg .q .ab{flex:none;width:15mm;height:8mm;border:1px solid #000;align-self:center}
+.pg .q .ln{display:block;border-bottom:1px solid #000;height:7.5mm}
+.pg .q .ht{font-size:9pt}
+.pg .a{display:flex;gap:2mm;padding:.7mm 0;font-size:9.5pt;border-bottom:1px dotted #aaa;break-inside:avoid}
+.pg .a .no{min-width:7mm;text-align:right;font-weight:700}
+.pg .a b{font-size:10.5pt}
+@media print{@page{size:A4;margin:0}body{background:#fff}header,main>*:not(#out){display:none!important}#bar{display:none!important}main{padding:0;max-width:none}#sheet{display:block;border:0;padding:0;background:#fff}.pg{margin:0;box-shadow:none;height:296.5mm;break-after:page}.pg:last-child{break-after:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="hin"><img id="hm" alt="ミミ先生"><div><h1>漢字・語句ツール</h1><p>愛知県公立入試 国語の大問二・語句問題に出る言葉をジャンルごとに。一覧プリントとランダムテスト（答えつき）をA4で作れます。</p></div></div></header>
+<main>
+<details class="card">
+ <summary>使い方</summary>
+ <ol style="margin:8px 0 0;padding-left:1.4em;line-height:1.9">
+  <li>「① ジャンルをえらぶ」で、プリントにしたいジャンルにチェックを入れます（番号で範囲もしぼれます）。</li>
+  <li>「② 一覧を作る」か「③ テストを作る」を押すと、下にA4の紙の形で出ます。</li>
+  <li>紙の上の「PDFを保存」を押し、保存したPDFを開いて印刷します（A4・倍率100%・白黒）。</li>
+ </ol>
+</details>
+
+<section>
+ <h2><span class="n">1</span>ジャンルをえらぶ</h2>
+ <div class="row"><button class="c" id="all">全部えらぶ</button><button class="c" id="none">全部はずす</button><span class="note">番号の範囲は空欄なら全部です。</span></div>
+ <div class="gen" id="gen"></div>
+ <div class="row"><span>えらんだ言葉：<span class="cnt" id="cnt">0</span> 個</span></div>
+ <div class="scroll"><table class="pv"><thead><tr><th>ジャンル</th><th>No.</th><th>言葉</th><th>意味・答え</th></tr></thead><tbody id="pvb"></tbody></table></div>
+</section>
+
+<div class="two">
+<section>
+ <h2><span class="n">2</span>一覧を作る</h2>
+ <div class="row"><span class="lab">表示</span>
+  <select id="lmode" aria-label="一覧の表示"><option value="both">言葉＋意味（覚える用）</option><option value="word">言葉だけ（意味を書く練習）</option><option value="mean">意味だけ（言葉を書く練習・ヒントつき）</option></select></div>
+ <div class="row"><span class="lab">ならび</span>
+  <select id="lsort" aria-label="一覧のならび"><option value="no">番号順</option><option value="rand">ランダム</option></select></div>
+ <div class="row">
+  <label><input type="checkbox" id="lyomi" checked> 四字熟語の読みを出す</label>
+  <label><input type="checkbox" id="lck" checked> チェック欄（□）</label>
+  <label><input type="checkbox" id="ltip" checked> ミミ先生のコツ</label></div>
+ <button class="p" id="mklist">一覧を作る</button>
+ <p class="note">「同じ読みの漢字」は例文つき、「同じ意味の漢字」は同じ意味の熟語とちがう意味の熟語が並びます。</p>
+</section>
+<section>
+ <h2><span class="n">3</span>テストを作る</h2>
+ <div class="row"><span class="lab">問題数</span><span><input type="number" id="tn" value="20" min="1" max="80" aria-label="問題数"> 問</span></div>
+ <div class="row"><span class="lab">形式</span>
+  <select id="tmode" aria-label="テストの形式"><option value="ch">記号で選ぶ（入試の形）</option><option value="wr">書いて答える</option><option value="mix">まぜる（前半 選ぶ・後半 書く）</option></select></div>
+ <div class="row"><span class="lab">書く問題</span>
+  <select id="twr" aria-label="書く問題の種類"><option value="both">言葉を書く＋意味を書く</option><option value="word">言葉を書く（ヒントつき）</option><option value="mean">意味を書く</option></select></div>
+ <div class="row"><span class="lab">問題番号</span><input type="number" id="seed" style="width:110px" aria-label="問題番号"><button class="c" id="newseed">新しく抽選</button></div>
+ <button class="p" id="mktest">テストを作る</button>
+ <p class="note">同じ「問題番号」なら同じテストを作り直せます。答えは最後のページです。「同じ読みの漢字」の書く問題は漢字の書き取り、「同じ意味の漢字」はいつも記号で選ぶ問題になります。</p>
+</section>
+</div>
+
+<div id="out">
+ <div id="bar"><button class="p" id="btnpdf" hidden>PDFを保存</button><button class="p" id="btnprint" hidden>印刷する</button><span id="msg"></span></div>
+ <div id="sheet"></div>
+</div>
+
+<details class="card">
+ <summary>入試の出題傾向と、このデータについて</summary>
+ <div class="note" style="margin-top:8px;line-height:1.8">
+ ・愛知県公立入試（令和5〜8年度）の大問二は「漢字・語句」で、(一)同じ読みの漢字を選ぶ、(二)同じ意味で使われている漢字の熟語を選ぶ、(三)四字熟語または慣用句、の3問です（令和6年度は「著」・泰然自若、令和8年度は嘱望・弁明・一挙両得）。大問一・三の文章問題でも、毎年のように語句の意味が問われます。<br>
+ ・出題傾向は、塾・予備校の入試分析記事をもとにまとめたものです（県の過去問PDFは、著作権の関係で問題文が表示されていません）。<br>
+ ・言葉と問題は、ドライブの「受験/国語/愛知入試_漢字・語句」のプリントと同じデータです。答えはチェック済みです。
+ </div>
+</details>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+{
+const D={"Q1": [["夏休みに故郷へ\u003cu>キセイ\u003c/u>する。", "帰省", ["規制", "既製", "寄生"]], ["自動車の通行を\u003cu>キセイ\u003c/u>する。", "規制", ["帰省", "既製", "寄生"]], ["左右\u003cu>タイショウ\u003c/u>の図形をかく。", "対称", ["対象", "対照", "大将"]], ["姉と私の性格は\u003cu>タイショウ\u003c/u>的だ。", "対照", ["対象", "対称", "大将"]], ["中学生を\u003cu>タイショウ\u003c/u>にした調査。", "対象", ["対照", "対称", "大将"]], ["父は春の人事\u003cu>イドウ\u003c/u>で転勤した。", "異動", ["移動", "異同"]], ["この製品の品質を\u003cu>ホショウ\u003c/u>する。", "保証", ["保障", "補償"]], ["事故の損害を\u003cu>ホショウ\u003c/u>する。", "補償", ["保証", "保障"]], ["趣味で切手を\u003cu>シュウシュウ\u003c/u>する。", "収集", ["収拾", "修習"]], ["混乱した事態を\u003cu>シュウシュウ\u003c/u>する。", "収拾", ["収集", "修習"]], ["植物が成長する\u003cu>カテイ\u003c/u>を記録する。", "過程", ["課程", "仮定", "家庭"]], ["降りる駅で運賃を\u003cu>セイサン\u003c/u>する。", "精算", ["清算", "成算", "生産"]], ["事故の責任を\u003cu>ツイキュウ\u003c/u>する。", "追及", ["追求", "追究"]], ["学問の真理を\u003cu>ツイキュウ\u003c/u>する。", "追究", ["追求", "追及"]], ["この問題は\u003cu>ヨウイ\u003c/u>に解ける。", "容易", ["用意", "要意"]], ["大勢の\u003cu>カンシュウ\u003c/u>が集まった。", "観衆", ["慣習", "監修"]], ["解決策を\u003cu>ケントウ\u003c/u>する。", "検討", ["見当", "健闘", "拳闘"]], ["最後まで戦った選手の\u003cu>ケントウ\u003c/u>をたたえる。", "健闘", ["検討", "見当", "拳闘"]], ["審判の判定に\u003cu>コウギ\u003c/u>する。", "抗議", ["講義", "広義"]], ["大学で歴史の\u003cu>コウギ\u003c/u>を受ける。", "講義", ["抗議", "広義"]], ["多くの人の\u003cu>シジ\u003c/u>を得る。", "支持", ["指示", "師事", "私事"]], ["先生の\u003cu>シジ\u003c/u>に従う。", "指示", ["支持", "師事", "私事"]], ["\u003cu>カイシン\u003c/u>の出来ばえにほほえむ。", "会心", ["改心", "回診"]], ["みんなの意見の\u003cu>ソウイ\u003c/u>点を整理する。", "相違", ["創意", "総意", "僧衣"]], ["\u003cu>ソウイ\u003c/u>工夫をこらした作品。", "創意", ["相違", "総意", "僧衣"]], ["友達の失敗に\u003cu>カンヨウ\u003c/u>な態度をとる。", "寛容", ["慣用", "肝要", "簡要"]], ["「顔が広い」は\u003cu>カンヨウ\u003c/u>句だ。", "慣用", ["寛容", "肝要", "簡要"]], ["\u003cu>シンチョウ\u003c/u>に行動する。", "慎重", ["身長", "伸長", "新調"]], ["台風の\u003cu>キョウイ\u003c/u>にさらされる。", "脅威", ["驚異", "胸囲", "強意"]], ["\u003cu>キョウイ\u003c/u>的な世界記録が出た。", "驚異", ["脅威", "胸囲", "強意"]], ["将来を\u003cu>ショクボウ\u003c/u>される選手。", "嘱望", ["触望", "職望", "食望"]], ["祖父母から伝統の技を\u003cu>ケイショウ\u003c/u>する。", "継承", ["警鐘", "敬称", "軽傷"]], ["環境問題に\u003cu>ケイショウ\u003c/u>を鳴らす。", "警鐘", ["継承", "敬称", "軽傷"]], ["体の\u003cu>ヘイコウ\u003c/u>感覚をきたえる。", "平衡", ["平行", "並行", "閉口"]], ["二つの作業を\u003cu>ヘイコウ\u003c/u>して進める。", "並行", ["平衡", "閉口"]], ["具合の悪い友人を\u003cu>カイホウ\u003c/u>する。", "介抱", ["開放", "解放", "快方"]], ["祖母の病気が\u003cu>カイホウ\u003c/u>に向かう。", "快方", ["開放", "解放", "介抱"]], ["商品の販売を\u003cu>ソクシン\u003c/u>する。", "促進", ["即進", "速進", "測進"]], ["\u003cu>キテン\u003c/u>をきかせて対応する。", "機転", ["起点", "基点"]], ["政府の新しい\u003cu>セイサク\u003c/u>。", "政策", ["製作", "制作"]]], "Q2": [["「\u003cu>生\u003c/u>きる」の「生」", "生存", ["誕生", "生卵", "発生"]], ["「部屋が\u003cu>明\u003c/u>るい」の「明」", "照明", ["説明", "明朝", "証明"]], ["「矢を\u003cu>発\u003c/u>する」の「発」", "発射", ["発見", "出発", "発育"]], ["「服を\u003cu>着\u003c/u>る」の「着」", "着衣", ["到着", "着手", "決着"]], ["「\u003cu>期\u003c/u>待」の「期」", "予期", ["期間", "学期", "期限"]], ["「\u003cu>和\u003c/u>食」の「和」", "和室", ["平和", "和解", "調和"]], ["「解決を\u003cu>図\u003c/u>る」の「図」", "意図", ["地図", "図形", "図書"]], ["「東京を\u003cu>経\u003c/u>て大阪へ行く」の「経」", "経由", ["経営", "経度", "経済"]], ["「手間を\u003cu>省\u003c/u>く」の「省」", "省略", ["反省", "内省", "自省"]], ["「\u003cu>実\u003c/u>を結ぶ」の「実」", "果実", ["実行", "誠実", "事実"]], ["「判\u003cu>断\u003c/u>」の「断」", "決断", ["横断", "断水", "無断"]], ["「国を\u003cu>治\u003c/u>める」の「治」", "統治", ["治療", "完治", "全治"]], ["「紙を\u003cu>重\u003c/u>ねる」の「重」", "重複", ["重大", "体重", "慎重"]], ["「問題を\u003cu>解\u003c/u>く」の「解」", "解答", ["分解", "解散", "解体"]], ["「\u003cu>便\u003c/u>利」の「便」", "簡便", ["郵便", "便箋", "船便"]], ["「本を\u003cu>著\u003c/u>す」の「著」", "著作", ["顕著", "著名", "著明"]], ["「\u003cu>弁\u003c/u>明」の「弁」", "答弁", ["弁当", "花弁", "弁償"]], ["「好\u003cu>機\u003c/u>」の「機」", "機会", ["機械", "機能", "飛行機"]], ["「こまが\u003cu>回\u003c/u>る」の「回」", "回転", ["今回", "回答", "回復"]], ["「\u003cu>相\u003c/u>談」の「相」", "相互", ["首相", "真相", "様相"]], ["「ピアノを\u003cu>習\u003c/u>う」の「習」", "学習", ["習慣", "風習", "慣習"]], ["「財布を\u003cu>失\u003c/u>う」の「失」", "紛失", ["失敗", "過失", "失策"]], ["「石が\u003cu>落\u003c/u>ちる」の「落」", "落下", ["集落", "落成", "落札"]], ["「\u003cu>平\u003c/u>らな土地」の「平」", "平地", ["平和", "平凡", "平等"]], ["「答えが\u003cu>正\u003c/u>しい」の「正」", "正解", ["正月", "正午", "正門"]], ["「誤りを\u003cu>指\u003c/u>し示す」の「指」", "指摘", ["指紋", "親指", "屈指"]], ["「\u003cu>熱\u003c/u>心」の「熱」", "熱中", ["熱湯", "加熱", "熱帯"]], ["「音\u003cu>楽\u003c/u>」の「楽」", "声楽", ["楽園", "気楽", "楽勝"]]], "YOJI": [["一石二鳥", "いっせきにちょう", "一つのことで二つの得をする"], ["一挙両得", "いっきょりょうとく", "一つのことで二つの得をする"], ["十人十色", "じゅうにんといろ", "好みや考えは人それぞれ"], ["一朝一夕", "いっちょういっせき", "とても短い時間"], ["一期一会", "いちごいちえ", "一生に一度の出会い"], ["千差万別", "せんさばんべつ", "さまざまなちがいがある"], ["一部始終", "いちぶしじゅう", "始めから終わりまで全部"], ["四苦八苦", "しくはっく", "ひどく苦しむ"], ["三寒四温", "さんかんしおん", "寒い日と暖かい日がくり返す"], ["一心不乱", "いっしんふらん", "一つのことに集中して心を乱さない"], ["一長一短", "いっちょういったん", "よい点もあれば悪い点もある"], ["二束三文", "にそくさんもん", "ねだんがとても安い"], ["七転八起", "しちてんはっき", "何度失敗してもくじけず立ち上がる"], ["半信半疑", "はんしんはんぎ", "半分信じて半分疑う"], ["右往左往", "うおうさおう", "あわててあちこち動き回る"], ["一進一退", "いっしんいったい", "進んだりもどったりする"], ["大同小異", "だいどうしょうい", "小さなちがいはあるが、ほぼ同じ"], ["弱肉強食", "じゃくにくきょうしょく", "強い者が弱い者をたおして栄える"], ["針小棒大", "しんしょうぼうだい", "小さなことを大げさに言う"], ["有名無実", "ゆうめいむじつ", "名前だけで中身がない"], ["東奔西走", "とうほんせいそう", "あちこち忙しく走り回る"], ["空前絶後", "くうぜんぜつご", "今までも、これからもないほどめずらしい"], ["喜怒哀楽", "きどあいらく", "人間のさまざまな感情"], ["取捨選択", "しゅしゃせんたく", "必要なものを選び、いらないものを捨てる"], ["以心伝心", "いしんでんしん", "言葉にしなくても心が通じる"], ["一喜一憂", "いっきいちゆう", "状況が変わるたびに喜んだり心配したり"], ["無我夢中", "むがむちゅう", "我を忘れて熱中する"], ["優柔不断", "ゆうじゅうふだん", "ぐずぐずして決められない"], ["付和雷同", "ふわらいどう", "自分の考えがなく、すぐ人に合わせる"], ["泰然自若", "たいぜんじじゃく", "落ち着いていて物事に動じない"], ["馬耳東風", "ばじとうふう", "人の意見を気にせず聞き流す"], ["用意周到", "よういしゅうとう", "準備が行き届いている"], ["心機一転", "しんきいってん", "あることをきっかけに気持ちを切りかえる"], ["意気投合", "いきとうごう", "たがいの気持ちがぴったり合う"], ["自画自賛", "じがじさん", "自分で自分をほめる"], ["我田引水", "がでんいんすい", "自分に都合のよいように物事を進める"], ["油断大敵", "ゆだんたいてき", "油断は失敗のもとなので気をつけよ"], ["臨機応変", "りんきおうへん", "その場に合わせてうまく対応する"], ["異口同音", "いくどうおん", "みんなが同じことを言う"], ["単刀直入", "たんとうちょくにゅう", "いきなり本題に入る"], ["試行錯誤", "しこうさくご", "失敗をくり返しながら解決に近づく"], ["温故知新", "おんこちしん", "昔のことを学び、新しい考えを得る"], ["自業自得", "じごうじとく", "自分のしたことの報いを自分が受ける"], ["因果応報", "いんがおうほう", "よい行いにはよい報い、悪い行いには悪い報い"], ["本末転倒", "ほんまつてんとう", "大事なこととそうでないことが逆になる"], ["日進月歩", "にっしんげっぽ", "たえず、どんどん進歩する"], ["適材適所", "てきざいてきしょ", "その人に合った役目につける"], ["前代未聞", "ぜんだいみもん", "今まで聞いたことがない"], ["絶体絶命", "ぜったいぜつめい", "追いつめられて、のがれようがない"], ["危機一髪", "ききいっぱつ", "ひとつまちがえば大変なことになる、とても危ない状態"], ["五里霧中", "ごりむちゅう", "手がかりがなく、どうしてよいかわからない"], ["電光石火", "でんこうせっか", "動きがとてもすばやい"], ["起死回生", "きしかいせい", "絶望的な状態を立て直す"], ["一網打尽", "いちもうだじん", "悪人などを一度に全部つかまえる"], ["言語道断", "ごんごどうだん", "言葉にできないほどひどい"], ["公明正大", "こうめいせいだい", "公平で、正しく堂々としている"], ["大器晩成", "たいきばんせい", "大人物はおそくなってから成功する"], ["起承転結", "きしょうてんけつ", "文章や物事の組み立て・順序"], ["美辞麗句", "びじれいく", "うわべだけをかざった、美しい言葉"], ["縦横無尽", "じゅうおうむじん", "思う存分、自由自在にふるまう"]], "Q3B": [["一心不□", "乱", ["覧", "卵", "欄"]], ["危機一□", "髪", ["発", "鉢", "八"]], ["五里□中", "霧", ["夢", "無", "務"]], ["絶□絶命", "体", ["対", "態", "待"]], ["異□同音", "口", ["句", "工", "苦"]], ["心機一□", "転", ["展", "点", "天"]], ["□断大敵", "油", ["由", "諭", "遊"]], ["意気投□", "合", ["号", "郷", "剛"]], ["言語道□", "断", ["段", "談", "弾"]], ["自□自賛", "画", ["我", "芽", "雅"]], ["単刀直□", "入", ["乳", "柔", "新"]], ["前代未□", "聞", ["問", "門", "文"]], ["温故知□", "新", ["心", "信", "真"]], ["適材適□", "所", ["処", "書", "緒"]], ["臨機応□", "変", ["返", "辺", "編"]], ["起死回□", "生", ["性", "正", "声"]]], "Q3C": [["半信□□", "半疑", ["反疑", "半義", "判疑"]], ["右往□□", "左往", ["右来", "左住", "左横"]], ["一喜□□", "一憂", ["一悲", "一楽", "二憂"]], ["□□自若", "泰然", ["大然", "泰前", "太然"]], ["空前□□", "絶後", ["絶前", "後絶", "絶語"]], ["大同□□", "小異", ["少異", "小違", "少違"]]], "KANYO": [["目を丸くする", "おどろく"], ["目に余る", "ひどくて見のがせない"], ["目と鼻の先", "すぐ近く"], ["大目に見る", "きびしくせず許す"], ["目からうろこが落ちる", "急に物事がよくわかるようになる"], ["耳が痛い", "弱点を言われて聞くのがつらい"], ["耳を疑う", "聞いたことが信じられない"], ["耳にたこができる", "何度も聞かされてうんざり"], ["口がかたい", "秘密を守る"], ["口をそろえる", "みんなが同じことを言う"], ["口車に乗る", "うまい言葉にだまされる"], ["鼻が高い", "ほこらしい"], ["鼻にかける", "自慢する"], ["鼻をあかす", "出しぬいてあっと言わせる"], ["顔が広い", "知り合いが多い"], ["頭が上がらない", "恩や引け目があり対等にふるまえない"], ["首を長くする", "今か今かと待ちこがれる"], ["肩を持つ", "味方をする"], ["肩を落とす", "がっかりする"], ["胸をなでおろす", "ほっと安心する"], ["胸を借りる", "実力が上の人に練習相手になってもらう"], ["腹を割る", "本心をうちあける"], ["腰が低い", "えらぶらずひかえめ"], ["手を焼く", "あつかいに困る"], ["手に汗をにぎる", "はらはらする"], ["手も足も出ない", "どうしようもない"], ["腕が上がる", "上達する"], ["足を洗う", "悪いことをやめる"], ["足が出る", "予算より多くお金がかかる"], ["二の足をふむ", "ためらう"], ["足元を見る", "相手の弱みにつけこむ"], ["舌を巻く", "とても感心する"], ["歯が立たない", "強すぎてかなわない"], ["歯に衣着せぬ", "思ったことをえんりょなく言う"], ["まゆをひそめる", "心配やいやな気持ちで顔をしかめる"], ["肝に銘じる", "心に強くきざみつける"], ["骨が折れる", "苦労する"], ["襟を正す", "気持ちを引きしめる"], ["板につく", "仕事や役がその人に合ってくる"], ["白羽の矢が立つ", "多くの中から選ばれる"], ["拍車をかける", "物事の進み方をいっそう速める"], ["水を差す", "うまくいっていることのじゃまをする"], ["くぎを刺す", "念をおす"], ["さじを投げる", "見こみがないとあきらめる"], ["図に乗る", "調子に乗る"], ["二の舞を演じる", "前の人と同じ失敗をする"], ["寝耳に水", "思いがけない出来事におどろく"], ["気が置けない", "遠慮がいらない"], ["猫の手も借りたい", "とても忙しい"], ["すずめの涙", "ほんの少し"], ["馬が合う", "気が合う"], ["油を売る", "むだ話をしてなまける"], ["一目置く", "相手がすぐれていると認める"], ["たなに上げる", "自分のことは知らん顔をする（棚に上げる）"], ["目をかける", "ひいきにして、めんどうをみる"]], "Q4A": [["弟のいたずらには（　）を焼いている。", "手", ["足", "首", "腕"]], ["合格を知って（　）をなでおろした。", "胸", ["肩", "腹", "腰"]], ["友達の到着を（　）を長くして待つ。", "首", ["顔", "手", "足"]], ["名人のみごとな技に（　）を巻いた。", "舌", ["目", "手", "首"]], ["母は（　）が広く、町中に知り合いがいる。", "顔", ["耳", "口", "肩"]], ["（　）にたこができるほど聞かされた。", "耳", ["目", "口", "鼻"]], ["毎日練習したので（　）が上がった。", "腕", ["口", "鼻", "首"]], ["新しい仕事がやっと（　）についてきた。", "板", ["棚", "床", "柱"]], ["先生の説明で（　）からうろこが落ちた。", "目", ["耳", "口", "手"]], ["楽しい話し合いに（　）を差すような発言。", "水", ["油", "火", "茶"]], ["劇の主役に（　）の矢が立った。", "白羽", ["黒羽", "赤羽", "金羽"]], ["遅刻しないよう、母に（　）を刺された。", "くぎ", ["はり", "とげ", "や"]], ["何度言っても直らないので、コーチも（　）を投げた。", "さじ", ["薬", "靴", "石"]], ["少しほめられると、すぐ（　）に乗る。", "図", ["台", "席", "箱"]], ["この作業はなかなか（　）が折れる。", "骨", ["歯", "つめ", "首"]], ["相手の（　）を見て、高い値段をつける。", "足元", ["手元", "口元", "目元"]], ["強い先輩の（　）を借りるつもりで試合にいどむ。", "胸", ["腹", "腰", "ひざ"]], ["先生の言葉を（　）に銘じる。", "肝", ["腹", "腰", "骨"]], ["（　）着せぬ物言いでみんなをおどろかせた。", "歯に衣", ["目に衣", "口に衣", "手に衣"]], ["兄と同じ失敗をして、（　）を演じてしまった。", "二の舞", ["一の舞", "三の舞", "二の足"]], ["新商品の発売が、人気に（　）をかけた。", "拍車", ["馬車", "歯車", "滑車"]]], "KOTO": [["猿も木から落ちる", "名人でも失敗することがある"], ["河童の川流れ", "名人でも失敗することがある"], ["弘法にも筆の誤り", "名人でも失敗することがある（弘法＝書の名人）"], ["猫に小判", "価値がわからない人には役に立たない"], ["豚に真珠", "価値がわからない人には役に立たない"], ["ぬかにくぎ", "手ごたえがない"], ["のれんに腕押し", "手ごたえがない"], ["泣きっ面に蜂", "悪いことが重なる"], ["弱り目にたたり目", "悪いことが重なる"], ["転ばぬ先のつえ", "失敗しないよう前もって用心する"], ["石橋をたたいて渡る", "用心の上にも用心する"], ["急がば回れ", "急ぐときほど安全で確実な方法をとる"], ["善は急げ", "よいことはすぐに実行せよ"], ["蛙の子は蛙", "子は親に似る"], ["鳶が鷹を生む", "ふつうの親からすぐれた子が生まれる"], ["石の上にも三年", "がまんして続ければむくわれる"], ["情けは人のためならず", "人に親切にすれば、めぐりめぐって自分に返る"], ["雨降って地固まる", "もめごとの後は、かえってよくなる"], ["覆水盆に返らず", "一度してしまったことは取り返せない"], ["良薬は口に苦し", "ためになる忠告ほど聞くのがつらい"], ["棚からぼたもち", "思いがけない幸運がまいこむ"], ["井の中の蛙大海を知らず", "せまい世界にいて広い世界を知らない"], ["百聞は一見にしかず", "何度も聞くより一度見るほうがよくわかる"], ["灯台下暗し", "身近なことは、かえって気づきにくい"], ["能ある鷹は爪を隠す", "実力のある人はそれをひけらかさない"], ["二兎を追う者は一兎をも得ず", "同時に二つをねらうと、どちらも得られない"], ["塵も積もれば山となる", "わずかなものも積み重なれば大きくなる"], ["焼け石に水", "少しの助けでは、ききめがない"], ["案ずるより産むが易し", "心配するより、やってみると案外かんたん"], ["立つ鳥跡を濁さず", "立ち去るときは、あとを見苦しくないようにする"], ["後悔先に立たず", "してしまった後で悔やんでも取り返せない"], ["三人寄れば文殊の知恵", "ふつうの人でも三人集まればよい考えが出る"]], "Q5": [["「猿も木から落ちる」と似た意味のことわざ", "弘法にも筆の誤り", ["猫に小判", "石の上にも三年", "灯台下暗し"]], ["「ぬかにくぎ」と似た意味のことわざ", "のれんに腕押し", ["泣きっ面に蜂", "棚からぼたもち", "急がば回れ"]], ["「猫に小判」と似た意味のことわざ", "豚に真珠", ["河童の川流れ", "弱り目にたたり目", "灯台下暗し"]], ["「急がば回れ」と反対の意味のことわざ", "善は急げ", ["石橋をたたいて渡る", "転ばぬ先のつえ", "後悔先に立たず"]], ["「蛙の子は蛙」と反対の意味のことわざ", "鳶が鷹を生む", ["井の中の蛙大海を知らず", "能ある鷹は爪を隠す", "猿も木から落ちる"]], ["「情けは人のためならず」の意味", "人に親切にすれば、めぐりめぐって自分によいことが返ってくる", ["人に親切にすると、その人のためにならない", "人の親切をあてにしてはいけない", "親切はされた人だけがうれしい"]], ["「百聞は一見にしかず」の意味", "何度も聞くより、一度自分の目で見るほうがよくわかる", ["人の話は何度もよく聞くべきだ", "見たものはすぐに忘れてしまう", "百回聞けば必ず覚えられる"]], ["「二兎を追う者は一兎をも得ず」の意味", "同時に二つをねらうと、どちらも得られない", ["足の速い者が勝つ", "あきらめずに追い続ければ成功する", "一つ得たら満足するべきだ"]], ["試合の前日に一回練習しただけでは、どうにもならない。まさに（　）だ。", "焼け石に水", ["棚からぼたもち", "雨降って地固まる", "石の上にも三年"]], ["探していた眼鏡が自分の頭の上にあった。まさに（　）だ。", "灯台下暗し", ["猿も木から落ちる", "泣きっ面に蜂", "後悔先に立たず"]], ["けんかの後、二人は前より仲よくなった。まさに（　）だ。", "雨降って地固まる", ["覆水盆に返らず", "良薬は口に苦し", "焼け石に水"]], ["寝坊した上に、雨にも降られた。まさに（　）だ。", "泣きっ面に蜂", ["棚からぼたもち", "急がば回れ", "能ある鷹は爪を隠す"]], ["卒業前に、教室をすみずみまで掃除した。まさに（　）だ。", "立つ鳥跡を濁さず", ["後悔先に立たず", "二兎を追う者は一兎をも得ず", "猫に小判"]], ["毎日10分の単語練習が、一年で大きな力になった。まさに（　）だ。", "塵も積もれば山となる", ["焼け石に水", "覆水盆に返らず", "鳶が鷹を生む"]], ["心配していた発表も、やってみると簡単だった。まさに（　）だ。", "案ずるより産むが易し", ["石橋をたたいて渡る", "良薬は口に苦し", "弱り目にたたり目"]], ["自慢話をしない彼が、実はピアノの全国大会で優勝していた。まさに（　）だ。", "能ある鷹は爪を隠す", ["蛙の子は蛙", "井の中の蛙大海を知らず", "河童の川流れ"]]], "GOKU": [["おもむろに", "ゆっくりと（×急に）", "おもむろに"], ["やにわに", "いきなり", "やにわに"], ["案の定", "思ったとおり", "あんのじょう"], ["腑（ふ）に落ちない", "納得できない", "ふにおちない"], ["釈然（しゃくぜん）としない", "疑いが晴れず、すっきりしない", "しゃくぜんとしない"], ["いぶかしい", "あやしい・不審だ", "いぶかしい"], ["いたたまれない", "気まずくてその場にいられない", "いたたまれない"], ["手持ちぶさた", "することがなく退屈", "てもちぶさた"], ["うろたえる", "あわてる", "うろたえる"], ["たじろぐ", "勢いにおされてひるむ", "たじろぐ"], ["はにかむ", "恥ずかしそうにする", "はにかむ"], ["ほくそえむ", "うまくいって、ひそかに笑う", "ほくそえむ"], ["気色（けしき）ばむ", "怒りを顔に表す", "けしきばむ"], ["屈託（くったく）のない", "気にかかることがなく明るい", "くったくのない"], ["臆面（おくめん）もなく", "遠慮もせず平気で", "おくめんもなく"], ["もどかしい", "思うようにならず、じれったい", "もどかしい"], ["やるせない", "気持ちを晴らす方法がなくつらい", "やるせない"], ["悄然（しょうぜん）と", "しょんぼりと", "しょうぜんと"], ["殊勝（しゅしょう）な", "感心な", "しゅしょうな"], ["ぶっきらぼう", "あいそがない", "ぶっきらぼう"], ["しどろもどろ", "話がまとまらず乱れる", "しどろもどろ"], ["かたくな", "意地をはって考えを変えない", "かたくな"], ["ひたむき", "一つのことに一生けんめい", "ひたむき"], ["あながち（〜ない）", "必ずしも（〜ない）", "あながち"], ["なおざり", "いいかげんにして放っておく", "なおざり"], ["画一的", "みな同じで個性がない", "かくいつてき"], ["普遍的", "すべてに当てはまる（×不変）", "ふへんてき"], ["端的", "てっとり早く、はっきり", "たんてき"], ["漠然（ばくぜん）", "ぼんやりして、はっきりしない", "ばくぜん"], ["合理的", "むだがなく理屈に合う", "ごうりてき"], ["主観的", "自分だけの見方による", "しゅかんてき"], ["客観的", "自分の考えを入れず、だれが見てもそうだと認められる", "きゃっかんてき"], ["抽象的", "形がなく頭の中で考えたもの", "ちゅうしょうてき"], ["具体的", "形があってはっきりしている", "ぐたいてき"], ["相対的", "ほかと比べて決まる", "そうたいてき"], ["絶対的", "ほかと比べず、それだけで成り立つ", "ぜったいてき"]], "ALT": {"骨が折れる": "骨を折る", "腕が上がる": "腕を上げる"}, "Q6": [["祖父は新聞をたたむと、\u003cu>おもむろに\u003c/u>立ち上がった。", "ゆっくりと", ["急に", "いやそうに", "こっそりと"]], ["雨が降りそうだと心配していたら、\u003cu>案の定\u003c/u>降ってきた。", "思ったとおり", ["思いがけず", "ほんの少し", "ようやく"]], ["説明を聞いても、どうも\u003cu>釈然としない\u003c/u>。", "疑問が残って、すっきりしない", ["怒りがおさまらない", "よく聞こえない", "言葉が出てこない"]], ["店員は\u003cu>いぶかしげに\u003c/u>こちらを見た。", "あやしむように", ["うれしそうに", "悲しそうに", "ねむそうに"]], ["犬は\u003cu>やにわに\u003c/u>走り出した。", "いきなり", ["ゆっくりと", "しぶしぶ", "静かに"]], ["ほめられた妹は、少し\u003cu>はにかんだ\u003c/u>。", "恥ずかしそうにした", ["怒った", "大声で笑った", "ため息をついた"]], ["子どもたちの\u003cu>屈託のない\u003c/u>笑顔。", "気にかかることがなく明るい", ["無理に作った", "さびしそうな", "意地の悪い"]], ["彼は\u003cu>臆面もなく\u003c/u>自分の手がらを話した。", "遠慮もせず平気で", ["恥ずかしそうに", "こっそりと", "こわがって"]], ["父は一瞬\u003cu>気色ばんだ\u003c/u>。", "怒りを顔に表した", ["顔色が悪くなった", "うれしそうにした", "落ち着いた"]], ["うまく言葉にできず、\u003cu>もどかしい\u003c/u>。", "思うようにならず、じれったい", ["とても楽しい", "はずかしい", "こわい"]], ["試合に負けて、\u003cu>やるせない\u003c/u>気持ちになった。", "気持ちを晴らす方法がなくつらい", ["やる気が出ない", "ほっとした", "ほこらしい"]], ["計画がうまくいき、兄は\u003cu>ほくそえんだ\u003c/u>。", "ひそかに笑った", ["大声で笑った", "泣きそうになった", "むっとした"]], ["しかられた弟は\u003cu>悄然と\u003c/u>部屋にもどった。", "しょんぼりと", ["堂々と", "にこにこと", "あわてて"]], ["毎朝そうじをするとは\u003cu>殊勝な\u003c/u>心がけだ。", "感心な", ["変わった", "ずるい", "大げさな"]], ["どの店も同じ品ぞろえで\u003cu>画一的\u003c/u>だ。", "みな同じで個性がない", ["一つだけ特別な", "細かく分かれた", "めずらしい"]], ["命を大切にするという考えは\u003cu>普遍的\u003c/u>なものだ。", "すべてのものに当てはまる", ["ずっと変わらない", "めずらしい", "個人的な"]], ["\u003cu>端的\u003c/u>に言えば、練習不足だ。", "てっとり早く、はっきりと", ["遠回しに", "くわしく長く", "ひかえめに"]], ["将来に\u003cu>漠然とした\u003c/u>不安を感じる。", "ぼんやりとして、はっきりしない", ["強くはげしい", "急に起こった", "理由のはっきりした"]], ["それはあなたの\u003cu>主観的\u003c/u>な意見だ。", "自分だけの見方による", ["だれが見ても同じ", "数字で表した", "昔から伝わる"]], ["「平和」は\u003cu>抽象的\u003c/u>な言葉だ。", "形がなく、頭の中で考えたもの", ["形があって目に見える", "意味が一つしかない", "昔の言い方"]], ["「速い・おそい」は\u003cu>相対的\u003c/u>なものだ。", "ほかと比べて決まる", ["だれにとっても同じ", "くわしく決まった", "すぐに変わる"]]], "SAME": {"yoji": [["一挙両得", "一石二鳥"], ["右往左往", "東奔西走"], ["一心不乱", "無我夢中"], ["十人十色", "千差万別"], ["七転八起", "試行錯誤", "起死回生"], ["以心伝心", "意気投合"], ["因果応報", "自業自得"], ["危機一髪", "絶体絶命"], ["前代未聞", "空前絶後"], ["一朝一夕", "電光石火"]], "kanyo": [["寝耳に水", "目を丸くする", "耳を疑う"], ["気が置けない", "馬が合う"], ["手を焼く", "骨が折れる"], ["図に乗る", "鼻が高い", "鼻にかける"], ["一目置く", "頭が上がらない"], ["肝に銘じる", "襟を正す"], ["手も足も出ない", "歯が立たない", "頭が上がらない"], ["大目に見る", "腰が低い"], ["寝耳に水", "目を丸くする", "舌を巻く"], ["目をかける", "肩を持つ"], ["さじを投げる", "手も足も出ない", "手を焼く", "骨が折れる"], ["歯に衣着せぬ", "気が置けない", "腹を割る"], ["一目置く", "舌を巻く"], ["板につく", "腕が上がる"], ["さじを投げる", "手も足も出ない", "歯が立たない"], ["くぎを刺す", "肝に銘じる"], ["まゆをひそめる", "耳が痛い"], ["手を焼く", "猫の手も借りたい", "骨が折れる"]], "koto": [["弘法にも筆の誤り", "河童の川流れ", "猿も木から落ちる"], ["猫に小判", "豚に真珠"], ["ぬかにくぎ", "のれんに腕押し", "焼け石に水"], ["弱り目にたたり目", "泣きっ面に蜂"], ["急がば回れ", "石橋をたたいて渡る", "転ばぬ先のつえ"], ["後悔先に立たず", "覆水盆に返らず"], ["塵も積もれば山となる", "石の上にも三年"]], "goku": [["いぶかしい", "腑（ふ）に落ちない", "釈然（しゃくぜん）としない"], ["うろたえる", "しどろもどろ", "たじろぐ"], ["いたたまれない", "もどかしい", "やるせない", "手持ちぶさた"], ["やるせない", "悄然（しょうぜん）と"], ["抽象的", "漠然（ばくぜん）"], ["具体的", "合理的", "端的"], ["客観的", "普遍的", "画一的", "絶対的"], ["かたくな", "ぶっきらぼう"], ["ひたむき", "殊勝（しゅしょう）な"]]}, "Q3K": ["一心不乱", "危機一髪", "五里霧中", "絶体絶命", "異口同音", "心機一転", "油断大敵", "意気投合", "言語道断", "自画自賛", "単刀直入", "前代未聞", "温故知新", "適材適所", "臨機応変", "起死回生", "半信半疑", "右往左往", "一喜一憂", "泰然自若", "空前絶後", "大同小異"], "Q4K": ["手を焼く", "胸をなでおろす", "首を長くする", "舌を巻く", "顔が広い", "耳にたこができる", "腕が上がる", "板につく", "目からうろこが落ちる", "水を差す", "白羽の矢が立つ", "くぎを刺す", "さじを投げる", "図に乗る", "骨が折れる", "足元を見る", "胸を借りる", "肝に銘じる", "歯に衣着せぬ", "二の舞を演じる", "拍車をかける"], "Q5K": ["弘法にも筆の誤り", "のれんに腕押し", "豚に真珠", "善は急げ", "鳶が鷹を生む", "情けは人のためならず", "百聞は一見にしかず", "二兎を追う者は一兎をも得ず", "焼け石に水", "灯台下暗し", "雨降って地固まる", "泣きっ面に蜂", "立つ鳥跡を濁さず", "塵も積もれば山となる", "案ずるより産むが易し", "能ある鷹は爪を隠す"], "Q6K": ["おもむろに", "案の定", "釈然（しゃくぜん）としない", "いぶかしい", "やにわに", "はにかむ", "屈託（くったく）のない", "臆面（おくめん）もなく", "気色（けしき）ばむ", "もどかしい", "やるせない", "ほくそえむ", "悄然（しょうぜん）と", "殊勝（しゅしょう）な", "画一的", "普遍的", "端的", "漠然（ばくぜん）", "主観的", "抽象的", "相対的"]};
+const IMG={1:'data:image/webp;base64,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',2:'data:image/webp;base64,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',3:'data:image/webp;base64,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'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KANA='アイウエ';
+const clean=m=>m.replace(/（(×|棚)[^）]*）/g,'').replace(/（[^）]*＝[^）]*）/g,'');
+const showM=m=>m.replace(/（×([^）]*)）/g,(_,a)=>a==='不変'?'（「不変」とはちがう）':`（「${a}」ではない）`);
+const plainW=w=>w.replace(/（[ぁ-ん]+）/g,'');
+function yojiHint(w,r){const L=D.YOJI.map(y=>y[0]);let pairs=[[1,3],[0,2],[1,2],[0,3],[2,3],[0,1]];if(r)pairs=shuffle(pairs,r);for(const p of pairs){const re=new RegExp('^'+[...w].map((c,i)=>p.includes(i)?c:'.').join('')+'$');if(L.filter(x=>re.test(x)).length===1)return [...w].map((c,i)=>p.includes(i)?c:'□').join('')}return w[0]+'□□□'}
+const uText=s=>(s.match(/<u>(.*?)<\/u>/)||[,''])[1];
+
+/* ---------- ジャンル ---------- */
+const G=[
+ {id:'yomi',name:'同じ読みの漢字',short:'同じ読み',tip:'熟語の意味を考えて、文に合う漢字をえらぶピョン。',
+  items:D.Q1.map((q,i)=>({no:i+1,w:uText(q[0]),m:q[1],ex:q[0],q}))},
+ {id:'imi',name:'同じ意味の漢字',short:'同じ意味',tip:'訓読みにしてみると、同じ意味かどうかわかるピョン。',
+  items:D.Q2.map((q,i)=>({no:i+1,w:q[0],m:q[1],other:q[2],q}))},
+ {id:'yoji',name:'四字熟語',short:'四字熟語',tip:'数字の入った四字熟語は、数字の組み合わせで覚えるピョン。',
+  items:D.YOJI.map((y,i)=>({no:i+1,w:y[0],r:y[1],m:y[2]}))},
+ {id:'kanyo',name:'慣用句',short:'慣用句',tip:'体の部分が入った言葉が多いピョン。部分ごとにまとめて覚えよう。',
+  items:D.KANYO.map((y,i)=>({no:i+1,w:y[0],m:y[1]}))},
+ {id:'koto',name:'ことわざ',short:'ことわざ',tip:'似た意味・反対の意味のことわざは、セットで覚えるピョン。',
+  items:D.KOTO.map((y,i)=>({no:i+1,w:y[0],m:y[1]}))},
+ {id:'goku',name:'文章に出る語句',short:'語句',tip:'文章の中では、前後の様子から意味を考えるピョン。',
+  items:D.GOKU.map((y,i)=>({no:i+1,w:y[0],m:y[1],yo:y[2]}))}
+];
+const GM=Object.fromEntries(G.map(g=>[g.id,g]));
+
+$('gen').innerHTML=G.map(g=>`<div class="g"><label class="t"><input type="checkbox" id="c_${g.id}" checked> ${g.name}<span class="note">（${g.items.length}個）</span></label>
+ <div class="r">No. <input type="number" id="f_${g.id}" min="1" max="${g.items.length}" aria-label="${g.name} 開始番号"> 〜 <input type="number" id="t_${g.id}" min="1" max="${g.items.length}" aria-label="${g.name} 終了番号"></div></div>`).join('');
+$('hm').src=IMG[1];
+
+let EMPTYR=[];
+function sel(){
+ const out=[];EMPTYR=[];
+ G.forEach(g=>{
+  if(!$('c_'+g.id).checked)return;
+  const f=+$('f_'+g.id).value||1,t=+$('t_'+g.id).value||g.items.length;
+  const a=Math.min(f,t),b=Math.max(f,t);
+  const its=g.items.filter(x=>x.no>=a&&x.no<=b);
+  if(its.length)out.push({g,its,a,b});else EMPTYR.push(g.name);
+ });
+ return out;
+}
+function rangeText(S){return S.map(s=>s.g.name+(s.a>1||s.b<s.g.items.length?`（No.${s.a}〜${s.b}）`:'')).join('・')}
+function upd(){
+ const S=sel();let n=0,rows=[];
+ S.forEach(s=>s.its.forEach(x=>{n++;rows.push(`<tr><td>${s.g.short}</td><td>${x.no}</td><td>${s.g.id==='yomi'?esc(x.w):s.g.id==='imi'?x.w:esc(x.w)}</td><td>${esc(s.g.id==='imi'?'同じ意味：'+x.m:x.m)}</td></tr>`)}));
+ $('cnt').textContent=n;
+ $('pvb').innerHTML=rows.join('')||'<tr><td colspan="4">ジャンルをえらんでください</td></tr>';
+}
+document.addEventListener('input',e=>{if(e.target.closest('#gen'))upd()});
+document.addEventListener('change',e=>{if(e.target.closest('#gen'))upd()});
+$('all').onclick=()=>{G.forEach(g=>$('c_'+g.id).checked=true);upd()};
+$('none').onclick=()=>{G.forEach(g=>$('c_'+g.id).checked=false);upd()};
+
+/* ---------- 乱数 ---------- */
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newSeed(){$('seed').value=1000+Math.floor(Math.random()*9000)}
+$('newseed').onclick=newSeed;newSeed();
+
+/* ---------- 紙を並べる ---------- */
+let SHEETNAME='',PAGES=[];
+function openSheet(){const s=$('sheet');s.innerHTML='';s.style.display='block';$('bar').style.display='flex';PAGES=[];return s}
+function newPage(head,cols){
+ const p=document.createElement('div');p.className='pg';
+ p.innerHTML=`<div class="hd">${head}</div><div class="bdy">${'<div class="col"></div>'.repeat(cols)}</div><div class="ft"><span>漢字・語句ツール（愛知入試 国語）</span><span class="pn"></span></div>`;
+ $('sheet').appendChild(p);PAGES.push(p);return p;
+}
+const over=el=>el.scrollHeight>el.clientHeight+1;
+/* units: {html, g?} 。mkTarget(col,g,cont) は入れ物を作って返す */
+function flow(units,head1,headN,cols,mk){
+ let p=newPage(head1,cols),ci=0,col=p.querySelectorAll('.col')[0],tg=null,tgG=null;const started=new Set();
+ const nextCol=()=>{ci++;if(ci>=cols){p=newPage(headN,cols);ci=0}col=p.querySelectorAll('.col')[ci];tg=null;tgG=null};
+ for(const u of units){
+  for(let k=0;k<2;k++){
+   const before=col.childElementCount;let made=[],target=tg;
+   if(!tg||tgG!==u.g){const r=mk(col,u.g,started.has(u.g));made=r.els;target=r.target}
+   const tmp=document.createElement('template');tmp.innerHTML=u.html;const nodes=[...tmp.content.childNodes];
+   nodes.forEach(n=>target.appendChild(n));
+   if(!over(col)||before===0||k===1){tg=target;tgG=u.g;started.add(u.g);break}
+   nodes.forEach(n=>n.remove());made.forEach(n=>n.remove());nextCol();
+  }
+ }
+}
+function finish(pre=''){
+ PAGES.forEach((p,i)=>p.querySelector('.pn').textContent=`${i+1} / ${PAGES.length}`);
+ $('btnpdf').hidden=!DL;$('btnprint').hidden=!TOP;
+ msg(pre+(DL||TOP?`${PAGES.length}ページできました。「PDFを保存」か「印刷する」を押してください。`:`${PAGES.length}ページできました。（この画面ではPDF保存が使えません）`));
+ $('bar').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function msg(t){$('msg').textContent=t}
+function today(){const d=new Date();return `${d.getMonth()+1}月${d.getDate()}日`}
+const top=(img,title,say)=>`<div class="top"><img src="${IMG[img]}" alt=""><div class="tt"><h3>${title}</h3></div>${say?`<div class="say">${say}</div>`:''}</div>`;
+
+/* ---------- 一覧 ---------- */
+function listCols(gid,mode,yomi){
+ // [見出し, クラス]
+ if(gid==='yomi')return ['読み','漢字','例文'];
+ if(gid==='imi')return mode==='both'?['漢字','同じ意味の熟語','ちがう意味の熟語']:['漢字','同じ意味の熟語','この中からえらぶ'];
+ if(gid==='yoji')return mode==='mean'?['四字熟語','意味']:(yomi?['四字熟語','読み','意味']:['四字熟語','意味']);
+ return ['言葉','意味'];
+}
+function listRow(g,x,mode,yomi,ck,r){
+ const c=ck?'<td class="ck">□</td>':'';
+ const no=`<td class="no">${x.no}</td>`;
+ const bk='<td class="bk"></td>';
+ if(g.id==='yomi'){
+  const ex=x.ex.replace(/<u>.*?<\/u>/,mode==='both'?`<u><b>${esc(x.m)}</b></u>`:`<u>${esc(x.w)}</u>`);
+  return `<tr>${c}${no}<td class="w">${esc(x.w)}</td>${mode==='both'?`<td class="w">${esc(x.m)}</td>`:bk}<td class="sm">${ex}</td></tr>`;
+ }
+ if(g.id==='imi'){
+  if(mode==='both')return `<tr>${c}${no}<td>${x.w}</td><td class="w">${esc(x.m)}</td><td class="sm">${x.other.map(esc).join('・')}</td></tr>`;
+  const ch=shuffle([x.m,...x.other],r).map(esc).join('・');
+  return `<tr>${c}${no}<td>${x.w}</td>${bk}<td class="sm">${ch}</td></tr>`;
+ }
+ const w=`<td class="w">${esc(x.w)}</td>`,m=`<td>${esc(showM(x.m))}</td>`;
+ const yo=(g.id==='yoji'&&yomi&&mode!=='mean')?`<td class="yo">${esc(x.r)}</td>`:'';
+ if(mode==='both')return `<tr>${c}${no}${w}${yo}${m}</tr>`;
+ if(mode==='word')return `<tr>${c}${no}${w}${yo}${bk}</tr>`;
+ const dup=g.items.some(y=>y.w!==x.w&&clean(y.m)===clean(x.m));
+ const hint=g.id==='yoji'?yojiHint(x.w):(dup?(g.id==='goku'?x.yo[0]:plainW(x.w)[0])+'…':'');
+ return `<tr>${c}${no}<td class="bk hn" style="width:${g.id==='yoji'?34:44}mm">${hint?`<small>${esc(hint)}</small>`:''}</td>${m}</tr>`;
+}
+function makeList(){
+ const S=sel();if(!S.length){openSheet();msg(EMPTYR.length?`${EMPTYR.join('・')}：その番号の範囲に言葉がありません。`:'ジャンルをえらんでください');return}
+ const mode=$('lmode').value,yomi=$('lyomi').checked,ck=$('lck').checked,tip=$('ltip').checked;
+ const seed=+$('seed').value||1,r=mulberry(seed),r2=mulberry(seed+7);
+ const ttl={both:'漢字・語句 一覧',word:'漢字・語句 一覧（意味を書く練習）',mean:'漢字・語句 一覧（言葉を書く練習）'}[mode];
+ SHEETNAME=ttl;openSheet();
+ const units=[];
+ S.forEach(s=>{let its=s.its;if($('lsort').value==='rand')its=shuffle(its,r);its.forEach(x=>units.push({g:s.g.id,html:listRow(s.g,x,mode,yomi,ck,r2)}))});
+ const say=mode==='both'?'声に出して読んでから、かくして言えるかためすピョン！':'書けたら、答えの一覧で丸つけするピョン！';
+ const head1=top(1,ttl,say)+(mode==='both'?'':`<div class="meta"><div class="nm">名前：</div><div>${today()}</div></div>`)+`<div class="rg">範囲：${esc(rangeText(S))}</div>`;
+ const headN=`<div class="mini"><span>${ttl}（つづき）</span><span>${esc(rangeText(S))}</span></div>`;
+ flow(units,head1,headN,1,(col,gid,cont)=>{
+  const g=GM[gid],cols=listCols(gid,mode,yomi);
+  const h=document.createElement('div');h.className='gh';
+  h.innerHTML=`<span>${g.name}${cont?'（つづき）':''}</span>${tip&&!cont?`<small>ミミ先生：${g.tip}</small>`:''}`;
+  const t=document.createElement('table');t.className='l';
+  t.innerHTML=`<thead><tr>${ck?'<th></th>':''}<th>No.</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody></tbody>`;
+  col.appendChild(h);col.appendChild(t);
+  return {els:[h,t],target:t.tBodies[0]};
+ });
+ finish();
+}
+$('mklist').onclick=makeList;
+
+/* ---------- テスト問題を作る ---------- */
+function sameSet(gid){const L=(D.SAME[gid]||[]);return w=>{const s=new Set([w]);L.forEach(g=>{if(g.includes(w))g.forEach(x=>s.add(x))});return s}}
+function conflictFn(g){
+ const ss=sameSet(g.id);
+ return (a,b)=>a.w===b.w||clean(a.m)===clean(b.m)||ss(a.w).has(b.w);
+}
+function pickDistract(g,x,r,its,k=3){
+ const cf=conflictFn(g),out=[],inR=new Set(its.map(y=>y.w));
+ for(const y of shuffle(its,r).concat(shuffle(g.items.filter(y=>!inR.has(y.w)),r))){if(out.length>=k)break;if(y.w.includes('〜')||cf(x,y))continue;if(out.some(o=>cf(o,y)))continue;out.push(y)}
+ return out;
+}
+/* 選択問題の候補: {key, tag, stem, ans, wrong[], expl} */
+function choicePool(g,its,r){
+ const P=[],has=new Set(its.map(x=>x.w));
+ const add=(key,stem,ans,wrong,expl,also)=>P.push({key,also,g:g.id,tag:g.short,stem,ans,wrong,expl:expl||''});
+ if(g.id==='yomi')its.forEach(x=>add(x.w+x.m,`${x.q[0]}<span class="ht">（――のカタカナに合う漢字）</span>`,x.m,x.q[2]));
+ else if(g.id==='imi')its.forEach(x=>add(x.w,`${x.w}と同じ意味で使われている熟語`,x.m,x.other));
+ else{
+  const bank=(Q,K,f)=>Q.forEach((q,i)=>{const k=K[i];if(k&&has.has(k))f(q,k)});
+  if(g.id==='yoji')bank(D.Q3B.concat(D.Q3C),D.Q3K,(q,k)=>add(k,`「${esc(q[0])}」の□に入る漢字`,q[1],q[2],k));
+  if(g.id==='kanyo')bank(D.Q4A,D.Q4K,(q,k)=>add(k,`${esc(q[0]).replace('（　）','［　　　］')}<span class="ht">（［　］に入る言葉）</span>`,q[1],q[2],k));
+  if(g.id==='koto')bank(D.Q5,D.Q5K,(q,k)=>add(k,esc(q[0]).replace('（　）','［　　　］')+(q[0].includes('（　）')?'<span class="ht">（［　］に入ることわざ）</span>':''),q[1],q[2],'',(q[0].match(/「(.*?)」/)||[])[1]));
+  if(g.id==='goku')bank(D.Q6,D.Q6K,(q,k)=>add(k,`${q[0]}<span class="ht">（――の言葉の意味）</span>`,q[1],q[2]));
+  const kind={yoji:'四字熟語',kanyo:'慣用句',koto:'ことわざ',goku:'言葉'}[g.id];
+  its.filter(x=>!x.w.includes('〜')).forEach(x=>{
+   const d=pickDistract(g,x,r,its);if(d.length<3)return;
+   add(x.w,`「${esc(clean(x.m))}」という意味の${kind}`,x.w,d.map(y=>y.w));
+   const d2=pickDistract(g,x,r,its);if(d2.length<3)return;
+   add(x.w,`「${esc(x.w)}」の意味`,clean(x.m),d2.map(y=>clean(y.m)));
+  });
+ }
+ return P;
+}
+/* 書く問題の候補: {key, tag, stem, ansHtml} */
+function writePool(g,its,r,kind){
+ const P=[];
+ const add=(key,stem,ans,t)=>P.push({key,g:g.id,tag:g.short,stem,ans,wt:t});
+ if(g.id==='yomi'){its.forEach(x=>add(x.w+x.m,`${x.q[0]}<span class="ht">（――のカタカナを漢字で書く）</span>`,esc(x.m),'w'));return P}
+ if(g.id==='imi')return null;
+ const label={yoji:'四字熟語',kanyo:'慣用句',koto:'ことわざ',goku:'言葉'}[g.id];
+ its.forEach(x=>{
+  if(kind!=='mean'){
+   let hint,ans=esc(x.w);
+   if(g.id==='yoji'){hint=yojiHint(x.w,r);ans+=`<small>（${esc(x.r)}）</small>`}
+   else if(g.id==='goku'){hint=x.yo[0]+'…';ans+=x.yo!==x.w?`<small>（${esc(x.yo)}　ひらがなでも○）</small>`:''}
+   else hint=plainW(x.w)[0]+'…';
+   const alts=g.items.filter(y=>y.w!==x.w&&clean(y.m)===clean(x.m)&&y.w[0]===x.w[0]).map(y=>y.w);
+   if(alts.length)ans+=`<small>　※${alts.map(esc).join('・')}も○</small>`;
+   if(D.ALT[x.w])ans+=`<small>　※${esc(D.ALT[x.w])}も○</small>`;
+   add(x.w,`「${esc(clean(x.m))}」という意味の${label}${g.id==='goku'?'（ひらがなでもよい）':''}<span class="ht">（ヒント：${esc(hint)}）</span>`,ans,'w');
+  }
+  if(kind!=='word')add(x.w,`「${esc(x.w)}」の意味を書きなさい。`,esc(clean(x.m)),'m');
+ });
+ return P;
+}
+/* ジャンルを順番にまわして、同じ言葉が重ならないように選ぶ */
+function draw(pools,n,r,used){
+ const qs=shuffle(pools.filter(p=>p&&p.length).map(p=>shuffle(p,r)),r),out=[];
+ let idx=qs.map(()=>0),alive=true;
+ while(out.length<n&&alive){alive=false;
+  for(let i=0;i<qs.length&&out.length<n;i++){
+   while(idx[i]<qs[i].length){const q=qs[i][idx[i]++];if(used.has(q.key)||(q.also&&used.has(q.also)))continue;used.add(q.key);if(q.also)used.add(q.also);out.push(q);alive=true;break}
+  }
+ }
+ return out;
+}
+function optHtml(opts){
+ const L=Math.max(...opts.map(o=>o.length));
+ const cls=L<=7?'c4':L<=17?'c2':'c1';
+ return `<div class="op ${cls}">${opts.map((o,i)=>`<span>${KANA[i]}　${esc(o)}</span>`).join('')}</div>`;
+}
+function makeTest(){
+ const S=sel();if(!S.length){openSheet();msg(EMPTYR.length?`${EMPTYR.join('・')}：その番号の範囲に言葉がありません。`:'ジャンルをえらんでください');return}
+ const N=Math.max(1,Math.min(80,Math.round(+$('tn').value)||20)),seed=+$('seed').value||1,r=mulberry(seed);
+ const mode=$('tmode').value,wk=$('twr').value;
+ let nc=mode==='ch'?N:mode==='wr'?0:Math.ceil(N/2),nw=N-nc;
+ const used=new Set();
+ // 書く問題がないジャンル（同じ意味の漢字）は選ぶ問題にまわす
+ const wpools=S.map(s=>writePool(s.g,s.its,r,wk));
+ let W=nw?draw(wpools.filter(Boolean),nw,r,used):[];
+ const imiOnly=S.filter((s,i)=>!wpools[i]);
+ if(W.length<nw){nc+=nw-W.length}
+ const C=draw(S.map(s=>choicePool(s.g,s.its,r)),nc,r,used);
+ // 書く問題が全部「同じ意味」で取れないとき
+ const n=C.length+W.length;
+ if(!n){openSheet();msg('問題が作れませんでした。ジャンルをえらび直してください');return}
+ // 正解の位置をア〜エにかたよらせない
+ const pos=k=>Math.floor(r()*k);
+ C.forEach(q=>{const k=1+q.wrong.length;const p=pos(k);const w=shuffle(q.wrong,r);q.opts=[...w.slice(0,p),q.ans,...w.slice(p)];q.ai=p});
+ const ttl='漢字・語句テスト';SHEETNAME=`${ttl}_問題番号${seed}`;openSheet();
+ const head1=top(2,ttl,'あわてず、ていねいに解くピョン！')+`<div class="meta"><div class="nm">名前：</div><div>${today()}　　得点　　　／${n}</div></div><div class="rg">範囲：${esc(rangeText(S))}　／　${n}問（問題番号 ${seed}）</div>`;
+ const headN=`<div class="mini"><span>${ttl}（つづき）</span><span>問題番号 ${seed}</span></div>`;
+ const units=[];let no=0;
+ if(C.length){units.push({g:'s',html:`<div class="sec">${W.length?'Ⅰ　':''}次の問いの答えをア〜${KANA[Math.max(...C.map(q=>q.opts.length))-1]}から一つ選び、記号で答えなさい。</div>`});
+  C.forEach(q=>{no++;q.no=no;units.push({g:'s',html:`<div class="q"><span class="no">${no}</span><div class="bd"><span class="tg">${q.tag}</span>${q.stem}${optHtml(q.opts)}</div><span class="ab"></span></div>`})})}
+ if(W.length){units.push({g:'s',html:`<div class="sec">${C.length?'Ⅱ　':''}次の問いに答えなさい。</div>`});
+  W.forEach(q=>{no++;q.no=no;units.push({g:'s',html:`<div class="q"><span class="no">${no}</span><div class="bd"><span class="tg">${q.tag}</span>${q.stem}<span class="ln"></span></div></div>`})})}
+ // 見出しと最初の問題を同じページにするため、見出しは次の問題とくっつける
+ const merged=[];for(let i=0;i<units.length;i++){if(units[i].html.startsWith('<div class="sec">')&&units[i+1]){merged.push({g:'s',html:units[i].html+units[i+1].html});i++}else merged.push(units[i])}
+ const plain=(col)=>({els:[],target:col});
+ flow(merged,head1,headN,1,plain);
+ // 答え
+ const au=[];
+ C.forEach(q=>au.push({g:'a',html:`<div class="a"><span class="no">${q.no}</span><span><b>${KANA[q.ai]}</b>　${esc(q.ans)}${q.expl?`<small>（${esc(q.expl)}）</small>`:''}</span></div>`}));
+ W.forEach(q=>au.push({g:'a',html:`<div class="a"><span class="no">${q.no}</span><span><b>${q.ans}</b></span></div>`}));
+ const ah=top(3,`答え　<span style="font-size:10pt;font-weight:400">（${ttl}　問題番号 ${seed}）</span>`,'よくがんばったピョン！まちがえた言葉は一覧でもう一度チェック！')+(W.some(q=>q.wt==='m')?'<div class="rg">意味を書く問題は、だいたい合っていれば○にしてください。</div>':'');
+ flow(au,ah,`<div class="mini"><span>答え（つづき）</span><span>問題番号 ${seed}</span></div>`,2,plain);
+ finish(n<N?`選んだ範囲では${n}問しか作れないので、${n}問にしました。`:'');
+}
+$('mktest').onclick=makeTest;
+
+/* ---------- PDF保存 ---------- */
+let DL=null;
+$('btnpdf').onclick=async()=>{
+ if(!PAGES.length||!DL)return;const b=$('btnpdf');b.disabled=true;
+ try{
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  for(let i=0;i<PAGES.length;i++){
+   msg(`PDFを作っています… ${i+1} / ${PAGES.length}`);
+   const cv=await window.html2canvas(PAGES[i],{scale:2,backgroundColor:'#ffffff',logging:false});
+   if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);
+  }
+  msg('保存の確認が出ています…');
+  await DL.save({filename:SHEETNAME.replace(/[\\/:*?"<>|\s]+/g,'_')+'.pdf',data:pdf.output('arraybuffer')});
+  msg('保存しました。保存したPDFを開いて印刷してください。');
+ }catch(e){msg(e&&e.code==='declined'?'保存をやめました。':'PDFを保存できませんでした。'+(e&&e.message?'（'+e.message+'）':''))}
+ finally{b.disabled=false}
+};
+const TOP=(()=>{try{return window.self===window.top}catch(e){return false}})();
+$('btnprint').onclick=()=>window.print();
+(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}if(!DL)DL={save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data],{type:'application/pdf'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=o.filename||'print.pdf';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}};if(PAGES.length)$('btnpdf').hidden=!DL})();
+upd();
+window.__T={makeList,makeTest,G,choicePool,writePool,D};
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<a id="kz-home" href="../../" aria-label="アプリ一覧にもどる" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;background:rgba(20,20,20,.62);color:#fff;font:600 12px/1.15 -apple-system,sans-serif;writing-mode:vertical-rl;letter-spacing:.15em;padding:10px 5px;border-radius:0 9px 9px 0;text-decoration:none;min-height:56px;display:flex;align-items:center;justify-content:center">◀一覧</a><style>@media print{#kz-home{display:none!important}}</style><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(function(){});</script></body></html>

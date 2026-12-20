@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>教材アプリ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="教材アプリ">
+<meta name="theme-color" content="#1f5fa8">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3f6fa;color:#14213d;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+ padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+header{background:#1f5fa8;color:#fff;padding:22px 18px 26px}
+header .in,main{max-width:900px;margin:0 auto}
+h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:.02em}
+header p{margin:8px 0 0;font-size:14px;opacity:.9}
+main{padding:16px 14px 40px}
+.howto{background:#fff8db;border:2px solid #ffd43b;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:15px}
+.howto b{display:block;font-size:16px;margin-bottom:6px}
+.howto ol{margin:4px 0 0;padding-left:1.4em}
+.howto li{margin:2px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+a.app{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:14px;padding:14px;text-decoration:none;color:inherit;
+ box-shadow:0 1px 3px rgba(20,33,61,.12);border-left:8px solid var(--c);min-height:96px}
+a.app:active{transform:scale(.99);background:#eef3fb}
+a.app:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
+.mark{flex:none;width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+.t{font-weight:700;font-size:17px;line-height:1.3}
+.d{font-size:13px;color:#475569;margin-top:4px;line-height:1.45}
+footer{max-width:900px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:#64748b}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <h1>教材アプリ</h1>
+ <p>使いたいアプリをタップしてください。中身は自動で最新版になります。</p>
+</div></header>
+<main>
+ <section class="howto" id="howto">
+  <b>はじめに：ホーム画面に追加しておくと、アプリのように1タップで開けます</b>
+  <div id="ios"><ol><li>Safari でこのページを開く</li><li>下（iPadは右上）の <span aria-label="共有">共有ボタン（□に↑）</span> をタップ</li><li>「ホーム画面に追加」→「追加」</li></ol></div>
+  <div id="and" hidden><ol><li>Chrome でこのページを開く</li><li>右上の︙メニューをタップ</li><li>「ホーム画面に追加」（「アプリをインストール」と出ることもあります）</li></ol></div>
+  <div id="pc" hidden><ol><li>Chrome / Edge でこのページを開く</li><li>アドレスバー右の「インストール」アイコン、またはメニューの「アプリをインストール」</li><li>ブックマークしておくだけでも使えます</li></ol></div>
+ </section>
+ <div class="grid" id="apps"></div>
+</main>
+<footer>アプリの中の左はしの「◀一覧」で、この画面にもどれます。 ・ 更新日 <span id="ver"></span></footer>
+<script>
+{
+const APPS = [{"slug": "eigo-map", "title": "英語さかのぼりマップ", "desc": "小5〜中3の英語42単元のつながり。英単語・英熟語ツール（一覧・テストを印刷）つき", "color": "#1f5fa8"}, {"slug": "sansu-sugaku-map", "title": "算数・数学さかのぼりマップ", "desc": "小1〜中3。単元を押すと戻る単元が線でつながる。単元チェックのプリントつき", "color": "#d9480f"}, {"slug": "sansu-map", "title": "算数さかのぼりマップ（小学校）", "desc": "小1〜小6の算数だけの版", "color": "#e67700"}, {"slug": "rika-map", "title": "理科さかのぼりマップ", "desc": "小3〜中3の理科。単元の土台とチェック問題", "color": "#2b8a3e"}, {"slug": "kanji-goku", "title": "漢字・語句ツール", "desc": "愛知入試の漢字・四字熟語・慣用句など。一覧プリントとテストを作って印刷", "color": "#c2255c"}, {"slug": "kanji50", "title": "漢字50問テスト練習プリント", "desc": "小1〜6の漢字。なぞり書き・50問テスト・まちがい直しプリント", "color": "#862e9c"}, {"slug": "chikyugi", "title": "世界地理 地球儀", "desc": "中学地理の地名・山脈・河川を地球儀でさがす・クイズ", "color": "#0b7285"}, {"slug": "benkyokku", "title": "ベンキョック（生徒用）", "desc": "TikTokのように縦スワイプで解く学習アプリ。記録はその端末に保存", "color": "#5f3dc4"}];
+const VER = '2026-12-20-1827';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('apps').innerHTML = APPS.map(a =>
+  `<a class="app" href="apps/${esc(a.slug)}/" style="--c:${esc(a.color)}"><span class="mark" aria-hidden="true">${esc(a.title.charAt(0))}</span><span><span class="t">${esc(a.title)}</span><div class="d">${esc(a.desc)}</div></span></a>`).join('');
+document.getElementById('ver').textContent = VER.slice(0, 10);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (standalone) document.getElementById('howto').hidden = true;
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAnd = /Android/.test(ua);
+document.getElementById('ios').hidden = !isIOS;
+document.getElementById('and').hidden = !isAnd;
+document.getElementById('pc').hidden = isIOS || isAnd;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

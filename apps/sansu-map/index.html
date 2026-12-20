@@ -1,0 +1,252 @@
+<!doctype html><html><head><link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="教材アプリ"><meta name="theme-color" content="#1f5fa8"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>算数さかのぼりマップ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<style>
+/* Layout: 方眼ノートの上に「学年×分野」の地図。単元を押すと戻り先が線でつながり、右の欄に戻る順番とチェック問題が出る */
+:root {
+  --paper: #f6f8fa;
+  --grid: #e3e9ef;
+  --card: #ffffff;
+  --ink: #1c2733;
+  --muted: #5b6876;
+  --line: #c9d3dd;
+  --accent: #0b6e4f;
+  --accent-soft: #dff3ea;
+  --on-accent: #ffffff;
+  --l-int: #c2410c; --l-dec: #2b8a3e; --l-rel: #6741d9; --l-meas: #1864ab; --l-fig: #c2255c; --l-data: #5c7c0a;
+  --f-disp: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", sans-serif;
+  --f-body: "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #11171d; --grid: #1b242d; --card: #18212a; --ink: #e6edf3; --muted: #9aa8b6; --line: #33414f;
+  --accent: #4fd1a1; --accent-soft: #163a2e; --on-accent: #0b1f18;
+  --l-int: #ff8f5a; --l-dec: #63d47a; --l-rel: #a99bff; --l-meas: #6cb4ff; --l-fig: #ff7aa8; --l-data: #b5d655;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #11171d; --grid: #1b242d; --card: #18212a; --ink: #e6edf3; --muted: #9aa8b6; --line: #33414f;
+  --accent: #4fd1a1; --accent-soft: #163a2e; --on-accent: #0b1f18;
+  --l-int: #ff8f5a; --l-dec: #63d47a; --l-rel: #a99bff; --l-meas: #6cb4ff; --l-fig: #ff7aa8; --l-data: #b5d655;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.6;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px; }
+.wrap { padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1680px; margin: 0 auto; }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 28px; margin-bottom: 14px; }
+h1 { font-family: var(--f-disp); font-weight: 900; font-size: clamp(26px, 3.4vw, 38px); margin: 0; line-height: 1.2; text-wrap: balance; }
+h1 small { display: block; font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
+.lead { margin: 0; color: var(--muted); max-width: 60ch; font-size: 14px; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-left: auto; }
+.search { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 4px 10px; }
+.search input { border: 0; background: transparent; color: var(--ink); font: inherit; width: 13em; outline: none; }
+.search:focus-within { border-color: var(--accent); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 14px; border-radius: 4px; display: inline-block; border: 2px solid currentColor; }
+.sw.sel { background: var(--accent); border-color: var(--accent); }
+.sw.d1 { background: var(--accent-soft); border-color: var(--accent); border-width: 3px; }
+.sw.d2 { background: var(--accent-soft); border-color: transparent; }
+.sw.next { border-style: dashed; border-color: var(--muted); }
+.lanes { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin: 0 0 12px; }
+.lanes span { display: inline-flex; align-items: center; gap: 6px; }
+.lanes i { width: 6px; height: 16px; border-radius: 3px; background: var(--lc); }
+.more summary { cursor: pointer; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.search svg { flex: none; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+@media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+.mapbox { background: color-mix(in srgb, var(--card) 85%, transparent); border: 1.5px solid var(--line); border-radius: 14px; overflow-x: auto; }
+.map { position: relative; display: grid; grid-template-columns: repeat(6, minmax(148px, 1fr)); min-width: 920px; }
+.map svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+.gh { position: sticky; top: 0; font-family: var(--f-disp); font-weight: 900; font-size: 18px; text-align: center; padding: 8px 4px; border-bottom: 1.5px solid var(--line); background: var(--card); z-index: 3; }
+.gh.corner { font-size: 12px; color: var(--muted); font-family: var(--f-body); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.lane { font-size: 13px; font-weight: 700; padding: 10px 8px; border-right: 1.5px solid var(--line); border-bottom: 1px dashed var(--line); display: flex; align-items: center; gap: 6px; line-height: 1.35; }
+.lane i { flex: none; width: 6px; align-self: stretch; border-radius: 3px; background: var(--lc); }
+.cell { padding: 10px 8px 14px 14px; border-right: 1px dashed var(--line); display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
+.cell:last-child { border-right: 0; }
+
+.u { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: start;
+  background: var(--card); border: 1.5px solid var(--line); border-left: 5px solid var(--lc); border-radius: 8px; padding: 5px 7px; font-size: 12.5px; line-height: 1.35; transition: opacity .15s, background .15s, border-color .15s; }
+.u b { font-variant-numeric: tabular-nums; font-size: 11px; color: var(--muted); font-weight: 700; padding-top: 1px; }
+.u:hover { border-color: var(--lc); }
+.u:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.map.has-sel .u { opacity: .32; }
+.map.has-sel .u.sel, .map.has-sel .u.d1, .map.has-sel .u.d2, .map.has-sel .u.next { opacity: 1; }
+.u.sel { background: var(--accent); color: var(--on-accent); border-color: var(--accent); border-left-color: var(--accent); }
+.u.sel b { color: var(--on-accent); opacity: .85; }
+.u.d1 { background: var(--accent-soft); border: 3px solid var(--accent); border-left: 6px solid var(--lc); }
+.u.d2 { background: var(--accent-soft); }
+.u.next { border-style: dashed; border-color: var(--muted); }
+.u.hit { box-shadow: 0 0 0 3px #fab005; opacity: 1 !important; }
+
+.panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 16px 18px; max-height: calc(100vh - 24px); overflow: auto; }
+@media (max-width: 1100px) { .panel { position: static; max-height: none; } }
+.pg { display: inline-block; font-size: 12px; font-weight: 700; color: var(--card); background: var(--lc); border-radius: 6px; padding: 1px 8px; }
+.panel h2 { font-family: var(--f-disp); font-size: 24px; margin: 6px 0 4px; line-height: 1.3; text-wrap: balance; }
+.tip { background: var(--accent-soft); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin: 8px 0 4px; }
+.tip strong { color: var(--accent); }
+.panel h3 { font-size: 14px; letter-spacing: .05em; color: var(--muted); margin: 18px 0 8px; display: flex; align-items: center; gap: 8px; }
+.panel h3::after { content: ""; flex: 1; border-top: 1.5px solid var(--line); }
+.back { display: grid; gap: 10px; }
+.bk { border: 1.5px solid var(--line); border-left: 5px solid var(--lc); border-radius: 10px; padding: 8px 12px; }
+.bk .top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.bk button.go { all: unset; cursor: pointer; font-weight: 700; font-size: 15px; text-decoration: underline; text-decoration-color: var(--lc); text-underline-offset: 3px; }
+.bk button.go:focus-visible { outline: 2px solid var(--accent); }
+.bk .why { font-size: 13px; color: var(--muted); }
+.chk { margin-top: 6px; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.chk .q::before { content: "チェック"; font-size: 11px; font-weight: 700; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 5px; padding: 0 5px; margin-right: 6px; }
+.chk button.ans { all: unset; cursor: pointer; font-size: 12px; border-radius: 6px; border: 1.5px solid var(--line); padding: 0 8px; color: var(--muted); }
+.chk button.ans[aria-expanded="true"] { color: var(--ink); border-color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { all: unset; cursor: pointer; font-size: 12.5px; border: 1.5px solid var(--line); border-left: 4px solid var(--lc); border-radius: 7px; padding: 2px 8px; background: var(--card); }
+.chip:hover { border-color: var(--lc); }
+.chip:focus-visible { outline: 2px solid var(--accent); }
+.lvl { font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+.note { font-size: 12px; color: var(--muted); margin-top: 18px; line-height: 1.6; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.05; font-size: .86em; margin: 0 .12em; }
+.frac i { font-style: normal; padding: 0 .15em; }
+.frac i:first-child { border-bottom: 1.5px solid currentColor; }
+@media (prefers-reduced-motion: reduce) { .u { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><small>小学校 算数 1〜6年 ／ 啓林館「わくわく算数」</small>算数さかのぼりマップ</h1>
+    <p class="lead">単元を押すと、その単元の土台になっている単元が線でつながります。右の欄の「チェック」が解けなければ、その単元まで戻って練習しましょう。</p>
+    <div class="tools">
+      <label class="search" for="q"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="単元をさがす（例：割合）" autocomplete="off"></label>
+    </div>
+  </header>
+  <div class="legend" aria-label="凡例">
+    <span><i class="sw sel"></i>えらんだ単元</span>
+    <span><i class="sw d1"></i>すぐ戻る単元</span>
+    <span><i class="sw d2"></i>さらに前の土台</span>
+    <span><i class="sw next"></i>この単元を使う先</span>
+    <span>教科書：啓林館「わくわく算数」令和6年度用（番号は教科書の単元番号）</span>
+  </div>
+  <div class="lanes" id="lanes" aria-label="分野の色"></div>
+  <div class="layout">
+    <div class="mapbox"><div class="map" id="map"><svg class="links" id="links" aria-hidden="true"></svg></div></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script>
+const UNITS = [{"id": "1-01", "g": 1, "name": "かずと すうじ", "d": "int", "tip": "ものと数字を1対1で数えられるか", "q": "●を5こかこう", "a": "●●●●●", "pre": []}, {"id": "1-02", "g": 1, "name": "なんばんめ", "d": "int", "tip": "「まえから3人」と「まえから3人め」のちがい", "q": "まえから3ばんめに○をつける（□□□□□）", "a": "3つめの□", "pre": [{"id": "1-01", "why": "数を数える"}]}, {"id": "1-03", "g": 1, "name": "いくつと いくつ", "d": "int", "tip": "5や10を2つの数に分けられるか（合成・分解）", "q": "10は 7と□", "a": "3", "pre": [{"id": "1-01", "why": "10までの数"}]}, {"id": "1-04", "g": 1, "name": "いろいろな かたち", "d": "fig", "tip": "はこ・つつ・ボールの形の特ちょう", "q": "はこ・つつ・ボールのうち、ころがる形は？", "a": "つつとボール", "pre": []}, {"id": "1-05", "g": 1, "name": "ふえたり へったり", "d": "int", "tip": "ふえたり へったりする場面を順にお話にする", "q": "3人いて2人きて、1人かえった。いま何人？", "a": "4人", "pre": [{"id": "1-03", "why": "数の合成・分解"}]}, {"id": "1-06", "g": 1, "name": "たしざん(1)", "d": "int", "tip": "10までのたし算を指を使わずに言えるか", "q": "4＋3", "a": "7", "pre": [{"id": "1-03", "why": "数の合成・分解"}]}, {"id": "1-07", "g": 1, "name": "ひきざん(1)", "d": "int", "tip": "「のこり」も「ちがい」もひき算になる", "q": "8−5", "a": "3", "pre": [{"id": "1-03", "why": "数の合成・分解"}, {"id": "1-06", "why": "たしざん(1)"}]}, {"id": "1-08", "g": 1, "name": "かずしらべ", "d": "data", "tip": "絵を同じ大きさでならべて数をくらべる", "q": "りんご3こ・みかん5こ。どちらがおおい？", "a": "みかん", "pre": [{"id": "1-01", "why": "数を数える"}]}, {"id": "1-09", "g": 1, "name": "10より おおきい かず", "d": "int", "tip": "「10といくつ」で数を見られるか", "q": "10と6で□", "a": "16", "pre": [{"id": "1-03", "why": "10のまとまり"}]}, {"id": "1-10", "g": 1, "name": "なんじ なんじはん", "d": "meas", "tip": "短い針で「なんじ」を読む", "q": "短い針が3、長い針が6", "a": "3じはん", "pre": [{"id": "1-09", "why": "12までの数"}]}, {"id": "1-11", "g": 1, "name": "おおきさくらべ(1)", "d": "meas", "tip": "長さは はしをそろえて、かさは同じ入れ物でくらべる", "q": "えんぴつとけしゴム、どちらがながい？（はしをそろえて）", "a": "はしをそろえて長い方", "pre": []}, {"id": "1-12", "g": 1, "name": "3つの かずの けいさん", "d": "int", "tip": "左から順に計算する", "q": "10−3−2", "a": "5", "pre": [{"id": "1-06", "why": "たしざん(1)"}, {"id": "1-07", "why": "ひきざん(1)"}]}, {"id": "1-13", "g": 1, "name": "たしざん(2)", "d": "int", "tip": "10をつくる（くり上がり）", "q": "8＋5", "a": "13", "pre": [{"id": "1-03", "why": "10の分け方"}, {"id": "1-09", "why": "10といくつ"}]}, {"id": "1-14", "g": 1, "name": "かたちづくり", "d": "fig", "tip": "三角の板をならべて形をつくる", "q": "三角2まいで四角はできる？", "a": "できる", "pre": [{"id": "1-04", "why": "形の見方"}]}, {"id": "1-15", "g": 1, "name": "ひきざん(2)", "d": "int", "tip": "10からひく（くり下がり）", "q": "13−8", "a": "5", "pre": [{"id": "1-07", "why": "ひきざん(1)"}, {"id": "1-13", "why": "10のまとまり"}]}, {"id": "1-16", "g": 1, "name": "0の たしざんと ひきざん", "d": "int", "tip": "0をたしても ひいても数はかわらない", "q": "5−5 と 5−0", "a": "0 と 5", "pre": [{"id": "1-06", "why": "たしざん(1)"}, {"id": "1-07", "why": "ひきざん(1)"}]}, {"id": "1-17", "g": 1, "name": "ものと ひとの かず", "d": "int", "tip": "人の数と ものの数・順番を図にして考える", "q": "9人ならんでいて、ゆうたは前から4ばんめ。うしろに何人？", "a": "5人", "pre": [{"id": "1-02", "why": "なんばんめ"}, {"id": "1-13", "why": "たしざん"}]}, {"id": "1-18", "g": 1, "name": "大きい かず", "d": "int", "tip": "十のくらい・一のくらい（100まで）", "q": "10が4こと1が7こで□", "a": "47", "pre": [{"id": "1-09", "why": "10といくつ"}]}, {"id": "1-19", "g": 1, "name": "なんじ なんぷん", "d": "meas", "tip": "長い針の目もりを1分ずつ読む", "q": "短い針が7と8の間、長い針が4", "a": "7じ20ぷん", "pre": [{"id": "1-10", "why": "なんじ・なんじはん"}, {"id": "1-18", "why": "60までの数"}]}, {"id": "1-20", "g": 1, "name": "おなじ かずずつ", "d": "int", "tip": "同じ数ずつ分ける・まとめて数える（かけ算・わり算の素地）", "q": "2こずつ4人にくばると、ぜんぶでいくつ？", "a": "8こ", "pre": [{"id": "1-13", "why": "たしざん"}]}, {"id": "1-21", "g": 1, "name": "100までの かずの けいさん", "d": "int", "tip": "何十のたし算・ひき算を10のまとまりで考える", "q": "30＋40", "a": "70", "pre": [{"id": "1-18", "why": "十のくらい"}, {"id": "1-06", "why": "たしざん(1)"}]}, {"id": "1-22", "g": 1, "name": "おおいほう すくないほう", "d": "int", "tip": "「〜より□こ多い」を図にしてから式にする", "q": "あか7本、しろは あかより3本多い。しろは？", "a": "10本", "pre": [{"id": "1-15", "why": "ひきざん(2)"}, {"id": "1-17", "why": "図で考える"}]}, {"id": "1-23", "g": 1, "name": "大きさくらべ(2)", "d": "meas", "tip": "広さは ます目の数でくらべる", "q": "ます目6こ分と8こ分、ひろいのは？", "a": "8こ分", "pre": [{"id": "1-11", "why": "くらべ方の考え方"}]}, {"id": "2-01", "g": 2, "name": "ひょうと グラフ", "d": "data", "tip": "○をつかったグラフと表を読む", "q": "表で一番多いものを答える", "a": "数が一番大きいもの", "pre": [{"id": "1-08", "why": "かずしらべ"}]}, {"id": "2-02", "g": 2, "name": "たし算と ひき算", "d": "int", "tip": "2けたの数を十のまとまりと ばらに分けて計算する", "q": "35＋20", "a": "55", "pre": [{"id": "1-21", "why": "100までの計算"}, {"id": "1-15", "why": "くり下がり"}]}, {"id": "2-03", "g": 2, "name": "時こくと 時間", "d": "meas", "tip": "1時間＝60分。「時こく」と「時間」のちがい", "q": "1時間20分＝□分", "a": "80", "pre": [{"id": "1-19", "why": "時計の読み方"}]}, {"id": "2-04", "g": 2, "name": "長さ", "d": "meas", "tip": "1cm＝10mm・ものさしの読み方", "q": "3cm5mm＝□mm", "a": "35", "pre": [{"id": "1-11", "why": "長さのくらべ方"}]}, {"id": "2-05", "g": 2, "name": "たし算と ひき算の ひっ算(1)", "d": "int", "tip": "くらいをそろえる・くり上がりの1・くり下がり", "q": "38＋27 ／ 52−17", "a": "65 ／ 35", "pre": [{"id": "2-02", "why": "2けたの計算"}, {"id": "1-13", "why": "くり上がり"}, {"id": "1-15", "why": "くり下がり"}]}, {"id": "2-06", "g": 2, "name": "100を こえる 数", "d": "int", "tip": "百のくらい。0があるくらい", "q": "百が3こ、一が8こで□", "a": "308", "pre": [{"id": "1-18", "why": "100までの数"}]}, {"id": "2-07", "g": 2, "name": "かさ", "d": "meas", "tip": "1L＝10dL＝1000mL", "q": "1L2dL＝□dL", "a": "12", "pre": [{"id": "1-11", "why": "かさのくらべ方"}]}, {"id": "2-08", "g": 2, "name": "たし算と ひき算の ひっ算(2)", "d": "int", "tip": "百のくらいへのくり上がり・2回のくり下がり", "q": "103−48", "a": "55", "pre": [{"id": "2-05", "why": "ひっ算(1)"}, {"id": "2-06", "why": "3けたの数"}]}, {"id": "2-09", "g": 2, "name": "しきと 計算", "d": "int", "tip": "（ ）を使うと先に計算する・たす順番をかえてもよい", "q": "17＋8＋2を くふうして", "a": "17＋(8＋2)＝27", "pre": [{"id": "2-05", "why": "ひっ算(1)"}, {"id": "1-12", "why": "3つのかずのけいさん"}]}, {"id": "2-10", "g": 2, "name": "かけ算(1)", "d": "int", "tip": "「1つ分の数×いくつ分」の意味（5・2・3・4のだん）", "q": "1さら3こ、4さら分の式", "a": "3×4＝12", "pre": [{"id": "1-20", "why": "おなじかずずつ"}, {"id": "1-13", "why": "同じ数のたし算"}]}, {"id": "2-11", "g": 2, "name": "かけ算(2)", "d": "int", "tip": "6〜9・1のだん。九九を逆からも言える", "q": "7×8", "a": "56", "pre": [{"id": "2-10", "why": "かけ算の意味"}]}, {"id": "2-12", "g": 2, "name": "三角形と 四角形", "d": "fig", "tip": "直角・辺・ちょう点、長方形と正方形", "q": "4つのかどが直角で、4つの辺の長さが同じ四角形は？", "a": "正方形", "pre": [{"id": "1-14", "why": "かたちづくり"}]}, {"id": "2-13", "g": 2, "name": "かけ算の きまり", "d": "int", "tip": "かける数が1ふえると答えはかけられる数だけふえる・入れかえても同じ", "q": "4×7＝7×□", "a": "4", "pre": [{"id": "2-11", "why": "九九"}]}, {"id": "2-14", "g": 2, "name": "100cmを こえる 長さ", "d": "meas", "tip": "1m＝100cm", "q": "1m40cm＝□cm", "a": "140", "pre": [{"id": "2-04", "why": "cmとmm"}]}, {"id": "2-15", "g": 2, "name": "1000を こえる 数", "d": "int", "tip": "千のくらい・10000", "q": "1000を3こ、10を5こで□", "a": "3050", "pre": [{"id": "2-06", "why": "3けたの数"}]}, {"id": "2-16", "g": 2, "name": "はこの 形", "d": "fig", "tip": "面・辺・ちょう点の数", "q": "さいころの形の面の数", "a": "6", "pre": [{"id": "2-12", "why": "長方形と正方形"}]}, {"id": "2-17", "g": 2, "name": "分数", "d": "dec", "tip": "同じ大きさに分ける（2分の1・4分の1）", "q": "8この2分の1は？", "a": "4こ", "pre": [{"id": "2-11", "why": "九九（等分の考え）"}]}, {"id": "3-01", "g": 3, "name": "九九の表と かけ算", "d": "int", "tip": "0のかけ算・10のかけ算・九九の表のきまり", "q": "6×10", "a": "60", "pre": [{"id": "2-13", "why": "かけ算のきまり"}]}, {"id": "3-02", "g": 3, "name": "わり算", "d": "int", "tip": "九九を逆に使う（同じ数ずつ分ける）", "q": "24÷6", "a": "4", "pre": [{"id": "2-11", "why": "九九"}, {"id": "3-01", "why": "九九の表"}]}, {"id": "3-03", "g": 3, "name": "たし算と ひき算の 筆算", "d": "int", "tip": "くり下がりが続く・0のあるくらい", "q": "1000−274", "a": "726", "pre": [{"id": "2-08", "why": "ひっ算(2)"}, {"id": "2-15", "why": "4けたの数"}]}, {"id": "3-04", "g": 3, "name": "時こくと 時間", "d": "meas", "tip": "正時をまたぐ時間の計算・1分＝60秒", "q": "8時40分から30分後の時こく", "a": "9時10分", "pre": [{"id": "2-03", "why": "時こくと時間（2年）"}]}, {"id": "3-05", "g": 3, "name": "一万を こえる 数", "d": "int", "tip": "4けたずつ区切って読む", "q": "10000を35こ集めた数", "a": "350000", "pre": [{"id": "2-15", "why": "1000をこえる数"}]}, {"id": "3-06", "g": 3, "name": "表と グラフ", "d": "data", "tip": "ぼうグラフの1目もりの大きさを読む", "q": "1目もり2人のグラフで5目もり", "a": "10人", "pre": [{"id": "2-01", "why": "ひょうとグラフ"}]}, {"id": "3-07", "g": 3, "name": "たし算と ひき算", "d": "int", "tip": "場面を図に表してから、たし算かひき算か決める", "q": "はじめ□こ、5こもらって12こ。はじめは？", "a": "7こ", "pre": [{"id": "3-03", "why": "筆算"}, {"id": "1-22", "why": "図で考える"}]}, {"id": "3-08", "g": 3, "name": "長さ", "d": "meas", "tip": "1km＝1000m・まきじゃくの読み方", "q": "2km300m＝□m", "a": "2300", "pre": [{"id": "2-14", "why": "mとcm"}]}, {"id": "3-09", "g": 3, "name": "あまりのある わり算", "d": "int", "tip": "あまりはわる数より小さい", "q": "23÷4", "a": "5あまり3", "pre": [{"id": "3-02", "why": "わり算"}]}, {"id": "3-10", "g": 3, "name": "重さ", "d": "meas", "tip": "1kg＝1000g・はかりの目もり", "q": "1kg200g＝□g", "a": "1200", "pre": [{"id": "2-07", "why": "単位のしくみ"}, {"id": "3-08", "why": "1000倍の単位（km）"}]}, {"id": "3-11", "g": 3, "name": "円と 球", "d": "fig", "tip": "直径＝半径×2・コンパスの使い方", "q": "半径4cmの円の直径", "a": "8cm", "pre": [{"id": "2-12", "why": "図形の用語"}, {"id": "2-04", "why": "長さ"}]}, {"id": "3-12", "g": 3, "name": "何倍でしょう", "d": "rel", "tip": "何倍かは わり算、□倍の大きさは かけ算", "q": "12cmは3cmの何倍？", "a": "4倍", "pre": [{"id": "3-02", "why": "わり算"}, {"id": "2-11", "why": "九九"}]}, {"id": "3-13", "g": 3, "name": "計算の じゅんじょ", "d": "int", "tip": "かける順番をかえても答えは同じ", "q": "5×2×7を くふうして", "a": "5×2＝10、10×7＝70", "pre": [{"id": "2-09", "why": "しきと計算"}, {"id": "3-01", "why": "かけ算のきまり"}]}, {"id": "3-14", "g": 3, "name": "1けたを かける かけ算の 筆算", "d": "int", "tip": "くり上がった数をたすのを忘れない", "q": "247×3", "a": "741", "pre": [{"id": "3-01", "why": "10のかけ算"}, {"id": "2-08", "why": "くり上がりのたし算"}]}, {"id": "3-15", "g": 3, "name": "式と 計算", "d": "int", "tip": "（ ）を使って1つの式に表す", "q": "50円のパンと30円のジュースを1組にして4組の代金（1つの式で）", "a": "(50＋30)×4＝320円", "pre": [{"id": "3-13", "why": "計算のじゅんじょ"}, {"id": "3-14", "why": "かけ算の筆算"}]}, {"id": "3-16", "g": 3, "name": "分数", "d": "dec", "tip": "5分の1が何こ分か・同じ分母のたし算ひき算", "q": "2/5＋1/5", "a": "3/5", "pre": [{"id": "2-17", "why": "分数（2年）"}]}, {"id": "3-17", "g": 3, "name": "三角形", "d": "fig", "tip": "二等辺三角形・正三角形の見分け方", "q": "3つの辺が同じ長さの三角形は？", "a": "正三角形", "pre": [{"id": "3-11", "why": "コンパス"}, {"id": "2-12", "why": "三角形と四角形"}]}, {"id": "3-18", "g": 3, "name": "小数", "d": "dec", "tip": "0.1が何こ分か", "q": "0.1を23こ集めた数", "a": "2.3", "pre": [{"id": "2-07", "why": "dL（1Lを10に分ける）"}, {"id": "2-04", "why": "mm（1cmを10に分ける）"}]}, {"id": "3-19", "g": 3, "name": "2けたを かける かけ算の 筆算", "d": "int", "tip": "2だんめを1つ左にずらす", "q": "36×24", "a": "864", "pre": [{"id": "3-14", "why": "1けたをかける筆算"}]}, {"id": "3-20", "g": 3, "name": "□を 使った 式", "d": "rel", "tip": "わからない数を□にして式をつくる", "q": "□＋15＝40", "a": "25", "pre": [{"id": "3-07", "why": "図で考える"}, {"id": "3-02", "why": "かけ算とわり算の関係"}]}, {"id": "4-01", "g": 4, "name": "一億を こえる 数", "d": "int", "tip": "4けたごとに万・億・兆", "q": "1億を10こ集めた数", "a": "10億", "pre": [{"id": "3-05", "why": "一万をこえる数"}]}, {"id": "4-02", "g": 4, "name": "折れ線グラフ", "d": "data", "tip": "変わり方（上がり下がり）を読む・波線", "q": "線が一番急に上がっているのはどこ？", "a": "かたむきが一番大きいところ", "pre": [{"id": "3-06", "why": "ぼうグラフの目もり"}]}, {"id": "4-03", "g": 4, "name": "1けたで わる わり算の 筆算", "d": "int", "tip": "たてる→かける→ひく→おろす", "q": "736÷4", "a": "184", "pre": [{"id": "3-09", "why": "あまりのあるわり算"}, {"id": "3-03", "why": "ひき算の筆算"}]}, {"id": "4-04", "g": 4, "name": "角と その大きさ", "d": "fig", "tip": "分度器の0の線をあわせる・180°をこえる角", "q": "直角2つ分は何度？", "a": "180°", "pre": [{"id": "3-17", "why": "三角形"}]}, {"id": "4-05", "g": 4, "name": "垂直・平行と 四角形", "d": "fig", "tip": "台形・平行四辺形・ひし形の見分け方", "q": "向かい合う2組の辺が平行な四角形は？", "a": "平行四辺形", "pre": [{"id": "4-04", "why": "角の大きさ"}, {"id": "2-12", "why": "長方形と正方形"}]}, {"id": "4-06", "g": 4, "name": "小数", "d": "dec", "tip": "小数点をそろえてたす・ひく", "q": "3.4−1.26", "a": "2.14", "pre": [{"id": "3-18", "why": "小数（3年）"}, {"id": "3-03", "why": "筆算のくらいのそろえ方"}]}, {"id": "4-07", "g": 4, "name": "2けたで わる わり算の 筆算", "d": "int", "tip": "かりの商を立てて直す", "q": "672÷28", "a": "24", "pre": [{"id": "4-03", "why": "1けたでわる筆算"}, {"id": "3-19", "why": "2けたをかける筆算"}]}, {"id": "4-08", "g": 4, "name": "式と 計算の 順じょ", "d": "int", "tip": "（ ）の中→×÷→＋−の順", "q": "20−12÷4", "a": "17", "pre": [{"id": "3-15", "why": "式と計算"}, {"id": "3-20", "why": "□を使った式"}]}, {"id": "4-09", "g": 4, "name": "割合", "d": "rel", "tip": "何倍かでくらべる（もとにする大きさを1とみる）", "q": "20cmのゴムが60cmにのびた。何倍？", "a": "3倍", "pre": [{"id": "3-12", "why": "何倍でしょう"}, {"id": "4-07", "why": "わり算の筆算"}]}, {"id": "4-10", "g": 4, "name": "面積", "d": "meas", "tip": "たて×横・単位（cm²・m²）", "q": "たて6cm横8cmの長方形の面積", "a": "48cm²", "pre": [{"id": "3-19", "why": "2けたをかける筆算"}, {"id": "2-12", "why": "長方形と正方形"}, {"id": "1-23", "why": "ます目でくらべる"}]}, {"id": "4-11", "g": 4, "name": "がい数と その計算", "d": "int", "tip": "どのくらいで四捨五入するか", "q": "4826を百のくらいまでのがい数に", "a": "4800", "pre": [{"id": "4-01", "why": "大きい数のくらい"}]}, {"id": "4-12", "g": 4, "name": "小数の かけ算と わり算", "d": "dec", "tip": "小数×÷整数・小数点の位置・わり進み", "q": "2.4×3 ／ 7.2÷4", "a": "7.2 ／ 1.8", "pre": [{"id": "4-06", "why": "小数のしくみ"}, {"id": "4-07", "why": "わり算の筆算"}, {"id": "3-19", "why": "かけ算の筆算"}]}, {"id": "4-13", "g": 4, "name": "調べ方と 整理の しかた", "d": "data", "tip": "2つのことがらを1つの表に整理する", "q": "犬を飼っている8人のうち、ねこも飼っているのは3人。犬だけは？", "a": "5人", "pre": [{"id": "4-02", "why": "表の読み方"}, {"id": "3-06", "why": "表とグラフ"}]}, {"id": "4-14", "g": 4, "name": "分数", "d": "dec", "tip": "仮分数⇔帯分数の直し方", "q": "7/3を帯分数に", "a": "2と1/3", "pre": [{"id": "3-16", "why": "分数の意味"}]}, {"id": "4-15", "g": 4, "name": "変わり方", "d": "rel", "tip": "表をたてに見て「きまり」をさがす", "q": "正方形の1辺が1,2,3cmのとき周りは？", "a": "4,8,12cm（1辺×4）", "pre": [{"id": "4-02", "why": "表の読み方"}, {"id": "3-20", "why": "□を使った式"}]}, {"id": "4-16", "g": 4, "name": "直方体と 立方体", "d": "fig", "tip": "展開図・面や辺の垂直と平行", "q": "直方体の辺の数", "a": "12", "pre": [{"id": "2-16", "why": "はこの形"}, {"id": "4-05", "why": "垂直・平行"}]}, {"id": "5-01", "g": 5, "name": "整数と 小数", "d": "dec", "tip": "10倍・100倍・10分の1で小数点が動く", "q": "3.14を100倍", "a": "314", "pre": [{"id": "4-06", "why": "小数のしくみ"}]}, {"id": "5-02", "g": 5, "name": "体積", "d": "meas", "tip": "たて×横×高さ・1m³＝1000000cm³", "q": "たて3cm横4cm高さ5cmの体積", "a": "60cm³", "pre": [{"id": "4-10", "why": "面積（たて×横）"}, {"id": "4-16", "why": "直方体と立方体"}]}, {"id": "5-03", "g": 5, "name": "比例", "d": "rel", "tip": "一方が2倍、3倍…になると もう一方も2倍、3倍…", "q": "1こ80円のパン、3こでは？", "a": "240円", "pre": [{"id": "4-15", "why": "変わり方"}]}, {"id": "5-04", "g": 5, "name": "小数の かけ算", "d": "dec", "tip": "積の小数点は、かけられる数とかける数の小数点以下のけた数の和", "q": "2.3×1.4", "a": "3.22", "pre": [{"id": "4-12", "why": "小数×整数"}, {"id": "5-01", "why": "10倍・10分の1"}]}, {"id": "5-05", "g": 5, "name": "小数の わり算", "d": "dec", "tip": "わる数を整数にする（両方を10倍）・あまりの小数点", "q": "6.3÷0.7", "a": "9", "pre": [{"id": "4-12", "why": "小数÷整数"}, {"id": "5-04", "why": "小数のかけ算"}, {"id": "4-07", "why": "2けたでわる筆算"}]}, {"id": "5-06", "g": 5, "name": "割合(1)", "d": "rel", "tip": "何倍かが小数になる（小数倍）", "q": "8mをもとにすると、10mは何倍？", "a": "1.25倍", "pre": [{"id": "4-09", "why": "割合（4年）"}, {"id": "5-05", "why": "小数のわり算"}]}, {"id": "5-07", "g": 5, "name": "合同な 図形", "d": "fig", "tip": "対応する辺・角／三角形の角の和180°・四角形360°", "q": "2つの角が50°と70°の三角形、残りの角", "a": "60°", "pre": [{"id": "4-05", "why": "四角形の性質"}, {"id": "4-04", "why": "角の大きさ"}, {"id": "3-17", "why": "三角形"}]}, {"id": "5-08", "g": 5, "name": "整数", "d": "int", "tip": "偶数・奇数、公倍数・公約数の見つけ方", "q": "12と18の最大公約数", "a": "6", "pre": [{"id": "3-09", "why": "わりきれる・わりきれない"}, {"id": "2-11", "why": "九九"}]}, {"id": "5-09", "g": 5, "name": "分数", "d": "dec", "tip": "約分・通分、わり算の商を分数で、分数⇔小数", "q": "1/2＋1/3", "a": "5/6", "pre": [{"id": "5-08", "why": "公倍数・公約数"}, {"id": "4-14", "why": "分数（4年）"}, {"id": "4-12", "why": "わり進み（分数→小数）"}]}, {"id": "5-10", "g": 5, "name": "面積", "d": "meas", "tip": "底辺と高さ（垂直）を正しく選ぶ・三角形は÷2", "q": "底辺6cm高さ4cmの三角形の面積", "a": "12cm²", "pre": [{"id": "4-10", "why": "長方形の面積"}, {"id": "4-05", "why": "垂直と四角形"}, {"id": "5-07", "why": "合同（図形を切って移す）"}]}, {"id": "5-11", "g": 5, "name": "平均と その利用", "d": "data", "tip": "合計÷個数・0の日も個数に入れる", "q": "4,6,8の平均", "a": "6", "pre": [{"id": "4-12", "why": "小数÷整数"}, {"id": "4-02", "why": "表の読み方"}]}, {"id": "5-12", "g": 5, "name": "単位量あたりの 大きさ", "d": "rel", "tip": "「1あたり」をそろえてくらべる", "q": "6m²に18人、8m²に20人。こんでいるのは？", "a": "6m²の方（1m²あたり3人）", "pre": [{"id": "5-11", "why": "平均"}, {"id": "5-05", "why": "小数のわり算"}]}, {"id": "5-13", "g": 5, "name": "割合(2)", "d": "rel", "tip": "くらべる量・もとにする量・割合の区別（「の」の前がもとにする量）・百分率と歩合", "q": "50人の40%は何人？", "a": "20人", "pre": [{"id": "5-06", "why": "割合(1)"}, {"id": "5-05", "why": "小数のわり算"}, {"id": "5-12", "why": "単位量あたり（1あたりの考え）"}]}, {"id": "5-14", "g": 5, "name": "円と 正多角形", "d": "fig", "tip": "円周＝直径×3.14", "q": "直径10cmの円の円周", "a": "31.4cm", "pre": [{"id": "3-11", "why": "円の直径"}, {"id": "5-07", "why": "図形の角"}, {"id": "5-04", "why": "小数のかけ算"}]}, {"id": "5-15", "g": 5, "name": "割合の グラフ", "d": "data", "tip": "帯グラフ・円グラフ。百分率を求めて目もりを読む", "q": "40人中10人は何%？", "a": "25%", "pre": [{"id": "5-13", "why": "割合(2)・百分率"}, {"id": "4-02", "why": "グラフの読み方"}]}, {"id": "5-16", "g": 5, "name": "角柱と 円柱", "d": "fig", "tip": "底面・側面・展開図", "q": "三角柱の側面の数", "a": "3", "pre": [{"id": "4-16", "why": "直方体と立方体"}, {"id": "5-14", "why": "円周の長さ"}]}, {"id": "5-17", "g": 5, "name": "速さ", "d": "rel", "tip": "速さ＝道のり÷時間・時速・分速・秒速の関係", "q": "120kmを2時間で走る車の時速", "a": "時速60km", "pre": [{"id": "5-12", "why": "単位量あたりの大きさ"}, {"id": "3-04", "why": "時間の計算"}, {"id": "5-05", "why": "小数のわり算"}]}, {"id": "5-18", "g": 5, "name": "変わり方", "d": "rel", "tip": "表から□と○の関係を式にする", "q": "□が1,2,3のとき○が3,6,9。式は？", "a": "○＝□×3", "pre": [{"id": "5-03", "why": "比例"}, {"id": "4-15", "why": "変わり方（4年）"}]}, {"id": "6-01", "g": 6, "name": "対称な 図形", "d": "fig", "tip": "線対称と点対称の見分け方・対応する点", "q": "正方形は点対称？", "a": "点対称でもある", "pre": [{"id": "5-07", "why": "合同（対応する点・辺）"}, {"id": "4-05", "why": "垂直"}]}, {"id": "6-02", "g": 6, "name": "文字と 式", "d": "rel", "tip": "□の代わりにxやaを使う", "q": "x×4＝28のx", "a": "7", "pre": [{"id": "5-18", "why": "□と○の式"}, {"id": "4-08", "why": "式と計算の順じょ"}]}, {"id": "6-03", "g": 6, "name": "分数×整数、分数÷整数", "d": "dec", "tip": "分子に整数をかける・分母に整数をかける", "q": "2/5×3", "a": "6/5（1と1/5）", "pre": [{"id": "5-09", "why": "分数（5年）"}, {"id": "4-12", "why": "かけ算・わり算の意味"}]}, {"id": "6-04", "g": 6, "name": "分数×分数", "d": "dec", "tip": "分子どうし・分母どうしをかける・とちゅうで約分", "q": "2/3×3/4", "a": "1/2", "pre": [{"id": "6-03", "why": "分数×整数"}, {"id": "5-04", "why": "小数のかけ算"}]}, {"id": "6-05", "g": 6, "name": "分数÷分数", "d": "dec", "tip": "わる数を逆数にしてかける", "q": "3/4÷3/8", "a": "2", "pre": [{"id": "6-04", "why": "分数×分数・逆数"}, {"id": "5-09", "why": "わり算と分数"}]}, {"id": "6-06", "g": 6, "name": "場合を 順序よく 整理して", "d": "data", "tip": "落ちや重なりなく数える（図や表）", "q": "A・B・Cの3人の並び方は何通り？", "a": "6通り", "pre": [{"id": "2-11", "why": "かけ算（いくつ分）"}, {"id": "4-13", "why": "表に整理する"}]}, {"id": "6-07", "g": 6, "name": "円の 面積", "d": "meas", "tip": "半径×半径×3.14（直径と取りちがえない）", "q": "半径3cmの円の面積", "a": "28.26cm²", "pre": [{"id": "5-14", "why": "円周率"}, {"id": "5-10", "why": "面積の公式の考え方"}]}, {"id": "6-08", "g": 6, "name": "立体の 体積", "d": "meas", "tip": "角柱・円柱の体積＝底面積×高さ", "q": "底面積12cm²高さ5cmの角柱の体積", "a": "60cm³", "pre": [{"id": "5-02", "why": "直方体の体積"}, {"id": "6-07", "why": "円の面積"}, {"id": "5-16", "why": "角柱と円柱"}]}, {"id": "6-09", "g": 6, "name": "データの 整理と 活用", "d": "data", "tip": "平均値・中央値・最頻値・ドットプロット・柱状グラフ", "q": "3,5,5,7,10の中央値", "a": "5", "pre": [{"id": "5-11", "why": "平均"}, {"id": "5-15", "why": "割合のグラフ"}]}, {"id": "6-10", "g": 6, "name": "比と その利用", "d": "rel", "tip": "比の値・等しい比（両方に同じ数をかける・わる）", "q": "6：9を簡単な比に", "a": "2：3", "pre": [{"id": "5-13", "why": "割合(2)"}, {"id": "6-05", "why": "分数÷分数"}, {"id": "5-08", "why": "公約数"}]}, {"id": "6-11", "g": 6, "name": "図形の 拡大と 縮小", "d": "fig", "tip": "対応する辺の比・角は変わらない", "q": "2倍の拡大図で3cmの辺は？", "a": "6cm", "pre": [{"id": "5-07", "why": "合同（対応）"}, {"id": "6-10", "why": "比"}, {"id": "4-04", "why": "角の大きさ"}]}, {"id": "6-12", "g": 6, "name": "比例と 反比例", "d": "rel", "tip": "比例は y＝きまった数×x、反比例は x×y＝きまった数", "q": "xが2倍でyが2分の1倍になるのは？", "a": "反比例", "pre": [{"id": "5-03", "why": "比例（5年）"}, {"id": "6-02", "why": "文字と式"}, {"id": "6-05", "why": "分数÷分数"}]}, {"id": "6-13", "g": 6, "name": "およその 形と 大きさ", "d": "meas", "tip": "身の回りの形を知っている図形とみる", "q": "ほぼ長方形の池（たて20m横30m）の面積", "a": "約600m²", "pre": [{"id": "6-08", "why": "立体の体積"}, {"id": "4-11", "why": "がい数"}]}];
+const LANES = [["int", "整数の計算"], ["dec", "小数・分数"], ["rel", "式・割合・比例"], ["meas", "量と測定（長さ・時間・面積・体積）"], ["fig", "図形"], ["data", "グラフ・データ"]];
+const byId = Object.fromEntries(UNITS.map(u => [u.id, u]));
+const kids = {}; UNITS.forEach(u => u.pre.forEach(p => (kids[p.id] ||= []).push(u.id)));
+const laneColor = d => `var(--l-${d})`;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// 分数は上下に並べて表示（帯分数「2と1/3」も）
+const fr = s => esc(s).replace(/(\d+)と(\d+)\/(\d+)/g, '$1<span class="frac"><i>$2</i><i>$3</i></span>')
+                     .replace(/(\d+)\/(\d+)/g, '<span class="frac"><i>$1</i><i>$2</i></span>');
+
+const map = document.getElementById("map"), svg = document.getElementById("links"), panel = document.getElementById("panel");
+// 地図をつくる
+let html = [1,2,3,4,5,6].map(g => `<div class="gh">${g}年</div>`).join("");
+for (let g = 1; g <= 6; g++) {
+  html += '<div class="cell">' + UNITS.filter(u => u.g === g).map(u =>
+    `<button class="u" id="u-${u.id}" data-id="${u.id}" style="--lc:${laneColor(u.d)}" title="${esc(LANES.find(l => l[0] === u.d)[1])}"><b>${u.id.slice(2)}</b><span>${fr(u.name)}</span></button>`).join("") + "</div>";
+}
+map.insertAdjacentHTML("beforeend", html);
+document.getElementById("lanes").innerHTML = LANES.map(([d, n]) => `<span style="--lc:${laneColor(d)}"><i></i>${esc(n)}</span>`).join("");
+
+function ancestors(id) {   // 深さつきの祖先（最短の深さ）
+  const depth = {}; let front = [id], k = 0;
+  while (front.length) { k++; const nx = [];
+    for (const f of front) for (const p of byId[f].pre) if (!(p.id in depth) && p.id !== id) { depth[p.id] = k; nx.push(p.id); }
+    front = nx; }
+  return depth;
+}
+let current = null;
+function select(id, scroll) {
+  current = id;
+  const u = byId[id], anc = ancestors(id), nxt = kids[id] || [];
+  map.classList.add("has-sel");
+  map.querySelectorAll(".u").forEach(el => {
+    const i = el.dataset.id;
+    el.classList.toggle("sel", i === id);
+    el.classList.toggle("d1", anc[i] === 1);
+    el.classList.toggle("d2", anc[i] === 2 || anc[i] === 3);
+    el.classList.toggle("next", nxt.includes(i));
+    el.setAttribute("aria-pressed", i === id);
+  });
+  drawLinks(id, anc);
+  // 右の欄
+  const lvls = {}; Object.entries(anc).forEach(([i, d]) => (lvls[d] ||= []).push(i));
+  const chip = i => `<button class="chip" data-go="${i}" style="--lc:${laneColor(byId[i].d)}">${i} ${fr(byId[i].name)}</button>`;
+  const sortId = a => a.sort((x, y) => UNITS.indexOf(byId[y]) - UNITS.indexOf(byId[x]));
+  panel.innerHTML = `
+    <span class="pg" style="--lc:${laneColor(u.d)}">${u.g}年 ・ ${esc(LANES.find(l => l[0] === u.d)[1])}</span>
+    <h2>${u.id}　${fr(u.name)}</h2>
+    <div class="tip"><strong>つまずきやすいところ</strong><br>${fr(u.tip)}</div>
+    <div class="chk"><span class="q">${fr(u.q)}</span><button class="ans" aria-expanded="false" data-a="${esc(u.a)}">答えを見る</button></div>
+    <h3>まず戻る単元</h3>
+    ${u.pre.length ? '<div class="back">' + u.pre.map(p => { const b = byId[p.id]; return `
+      <div class="bk" style="--lc:${laneColor(b.d)}">
+        <div class="top"><span class="pg" style="--lc:${laneColor(b.d)}">${b.g}年</span><button class="go" data-go="${b.id}">${b.id} ${fr(b.name)}</button></div>
+        <div class="why">ここが土台：${fr(p.why)}</div>
+        <div class="chk"><span class="q">${fr(b.q)}</span><button class="ans" aria-expanded="false" data-a="${esc(b.a)}">答えを見る</button></div>
+      </div>`; }).join("") + "</div>" : '<p class="lvl">算数のいちばん最初の単元です。</p>'}
+    ${Object.keys(lvls).length > 1 ? "<h3>さらに前の土台</h3>" + Object.keys(lvls).filter(d => d > 1 && d <= 3).map(d =>
+      `<div class="lvl">${d}つ前</div><div class="chips">${sortId(lvls[d]).map(chip).join("")}</div>`).join("") : ""}
+    ${(() => { const deep = sortId(Object.keys(anc).filter(i => anc[i] >= 4)); return deep.length ?
+      `<details class="more"><summary>もっと前の土台（${deep.length}単元）</summary><div class="chips" style="margin-top:6px">${deep.map(chip).join("")}</div></details>` : ""; })()}
+    ${nxt.length ? `<h3>この単元を使う先</h3><div class="chips">${nxt.map(chip).join("")}</div>` : ""}
+    <p class="note">戻り方のめやす：チェック問題を解かせて、まちがえた単元から練習。解けたら1つ先の単元へ進みます。</p>`;
+  
+  try { localStorage.setItem("sansu-map-keirin", id); } catch (e) {}
+}
+function center(el) {
+  const m = map.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { l: r.left - m.left, r: r.right - m.left, y: r.top - m.top + r.height / 2, cy: r.top - m.top };
+}
+function drawLinks(id, anc) {
+  const lv = i => i === id ? 0 : anc[i];
+  let p = "";
+  for (const i of [id, ...Object.keys(anc)]) for (const pr of byId[i].pre) {
+    if (lv(i) > 1 || anc[pr.id] !== lv(i) + 1) continue;
+    const a = center(document.getElementById("u-" + pr.id)), b = center(document.getElementById("u-" + i));
+    const strong = i === id;
+    let d;
+    if (a.r < b.l - 4) { const mx = (a.r + b.l) / 2; d = `M${a.r},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.l},${b.y}`; }
+    else { const x = Math.min(a.l, b.l) - 11; d = `M${a.l},${a.y} C${x},${a.y} ${x},${b.y} ${b.l},${b.y}`; }
+    p += `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="${strong ? 3 : 1.6}" stroke-opacity="${strong ? .95 : .5}" ${strong ? "" : 'stroke-dasharray="5 4"'}/>`;
+    p += `<circle cx="${b.l}" cy="${b.y}" r="${strong ? 4 : 2.5}" fill="var(--accent)"/>`;
+  }
+  svg.innerHTML = p;
+}
+map.addEventListener("click", e => { const b = e.target.closest(".u"); if (b) select(b.dataset.id, true); });
+panel.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g) { select(g.dataset.go, false); document.getElementById("u-" + g.dataset.go).scrollIntoView({behavior: "smooth", block: "nearest", inline: "center"}); return; }
+  const a = e.target.closest("button.ans");
+  if (a) { const open = a.getAttribute("aria-expanded") === "true";
+    a.setAttribute("aria-expanded", !open); a.innerHTML = open ? "答えを見る" : "答え：" + fr(a.dataset.a); }
+});
+document.getElementById("q").addEventListener("input", e => {
+  const v = e.target.value.trim();
+  let first = null;
+  map.querySelectorAll(".u").forEach(el => { const hit = v && (byId[el.dataset.id].name.includes(v) || el.dataset.id === v);
+    el.classList.toggle("hit", !!hit); if (hit && !first) first = el; });
+  if (first) first.scrollIntoView({behavior: "smooth", block: "nearest", inline: "center"});
+});
+window.addEventListener("resize", () => current && drawLinks(current, ancestors(current)));
+let start = "5-13";
+try { const s = localStorage.getItem("sansu-map-keirin"); if (s && byId[s]) start = s; } catch (e) {}
+const go = () => { select(start, false);
+  const box = map.parentElement, el = document.getElementById("u-" + start);
+  if (box.scrollWidth > box.clientWidth) box.scrollLeft = el.offsetLeft - box.clientWidth / 2 + el.offsetWidth / 2; };
+document.fonts && document.fonts.ready ? document.fonts.ready.then(go) : go();
+go();
+</script>
+
+<a id="kz-home" href="../../" aria-label="アプリ一覧にもどる" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;background:rgba(20,20,20,.62);color:#fff;font:600 12px/1.15 -apple-system,sans-serif;writing-mode:vertical-rl;letter-spacing:.15em;padding:10px 5px;border-radius:0 9px 9px 0;text-decoration:none;min-height:56px;display:flex;align-items:center;justify-content:center">◀一覧</a><style>@media print{#kz-home{display:none!important}}</style><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(function(){});</script></body></html>
