@@ -2,7 +2,7 @@
    ・このサイトのページは「ネット優先」：開くたびに最新版を取りに行き、つながらないときだけ保存しておいた版を出す
    ・外部の部品（PDF作成ライブラリ・フォント）は保存した物を使い、裏で新しくする
    VERSION は build で自動で書きかわる */
-const VERSION = '2026-12-20-1827';
+const VERSION = '2026-12-21-1317';
 const CACHE = 'kyozai-' + VERSION;
 const CORE = ['./', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './apps/eigo-map/', './apps/sansu-sugaku-map/', './apps/sansu-map/', './apps/rika-map/', './apps/kanji-goku/', './apps/kanji50/', './apps/chikyugi/', './apps/benkyokku/'];
 

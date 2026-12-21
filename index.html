@@ -54,7 +54,7 @@ footer{max-width:900px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:#6
 <script>
 {
 const APPS = [{"slug": "eigo-map", "title": "英語さかのぼりマップ", "desc": "小5〜中3の英語42単元のつながり。英単語・英熟語ツール（一覧・テストを印刷）つき", "color": "#1f5fa8"}, {"slug": "sansu-sugaku-map", "title": "算数・数学さかのぼりマップ", "desc": "小1〜中3。単元を押すと戻る単元が線でつながる。単元チェックのプリントつき", "color": "#d9480f"}, {"slug": "sansu-map", "title": "算数さかのぼりマップ（小学校）", "desc": "小1〜小6の算数だけの版", "color": "#e67700"}, {"slug": "rika-map", "title": "理科さかのぼりマップ", "desc": "小3〜中3の理科。単元の土台とチェック問題", "color": "#2b8a3e"}, {"slug": "kanji-goku", "title": "漢字・語句ツール", "desc": "愛知入試の漢字・四字熟語・慣用句など。一覧プリントとテストを作って印刷", "color": "#c2255c"}, {"slug": "kanji50", "title": "漢字50問テスト練習プリント", "desc": "小1〜6の漢字。なぞり書き・50問テスト・まちがい直しプリント", "color": "#862e9c"}, {"slug": "chikyugi", "title": "世界地理 地球儀", "desc": "中学地理の地名・山脈・河川を地球儀でさがす・クイズ", "color": "#0b7285"}, {"slug": "benkyokku", "title": "ベンキョック（生徒用）", "desc": "TikTokのように縦スワイプで解く学習アプリ。記録はその端末に保存", "color": "#5f3dc4"}];
-const VER = '2026-12-20-1827';
+const VER = '2026-12-21-1317';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('apps').innerHTML = APPS.map(a =>
   `<a class="app" href="apps/${esc(a.slug)}/" style="--c:${esc(a.color)}"><span class="mark" aria-hidden="true">${esc(a.title.charAt(0))}</span><span><span class="t">${esc(a.title)}</span><div class="d">${esc(a.desc)}</div></span></a>`).join('');

@@ -435,7 +435,7 @@ $('save').onclick = async ()=>{
   try{
     const blob = await makePdf(), name = fileName();
     if(downloads){ await downloads.save({filename:name, data:blob}); }
-    else if(!inViewer){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
+    else if(!inViewer){ await window.KZ_SAVE(blob, name); }
     else throw {code:'unavailable'};
     $('msg').textContent = '保存しました。PDFを開いて印刷してください（A4・実際のサイズ）。';
   }catch(e){
@@ -457,5 +457,33 @@ ui();
 Promise.all([400,600].flatMap(w=>[document.fonts.load(`${w} 10px KleeJP`,'漢字あ'), document.fonts.load(`${w} 10px KleeLatin`,'123')]))
   .catch(()=>{}).then(refresh);
 </script>
-<a id="kz-home" href="../../" aria-label="アプリ一覧にもどる" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;background:rgba(20,20,20,.62);color:#fff;font:600 12px/1.15 -apple-system,sans-serif;writing-mode:vertical-rl;letter-spacing:.15em;padding:10px 5px;border-radius:0 9px 9px 0;text-decoration:none;min-height:56px;display:flex;align-items:center;justify-content:center">◀一覧</a><style>@media print{#kz-home{display:none!important}}</style><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(function(){});</script></body>
+<script>
+(function(){
+var ua=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.KZ_IOS=IOS;
+if(IOS){var st=document.createElement('style');st.textContent='#btnprint,#print{display:none!important}';document.head.appendChild(st);}
+function dl(b,name){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
+window.KZ_SAVE=function(b,name){
+  var f=null;try{f=new File([b],name,{type:'application/pdf'})}catch(e){}
+  var canShare=f&&navigator.canShare&&navigator.canShare({files:[f]});
+  if(!(IOS||/Android/.test(ua))||!canShare){dl(b,name);return Promise.resolve()}
+  return new Promise(function(res){
+    var bg=document.createElement('div');
+    bg.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+    bg.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:360px;width:100%;font:16px/1.5 -apple-system,sans-serif;text-align:center">'+
+      '<div style="font-weight:700;font-size:18px;margin-bottom:6px">PDFができました</div>'+
+      '<div style="font-size:14px;color:#444;margin-bottom:14px">下のボタンを押して、出てきたメニューの<b>「プリント」</b>で印刷できます。<br>「\u30d5\u30a1\u30a4\u30eb\u306b\u4fdd\u5b58」で保存もできます。</div>'+
+      '<button type="button" id="kz-share" style="width:100%;font:700 17px -apple-system,sans-serif;padding:14px;border:0;border-radius:12px;background:#1f5fa8;color:#fff">印刷・保存する</button>'+
+      '<button type="button" id="kz-close" style="width:100%;margin-top:8px;font:15px -apple-system,sans-serif;padding:10px;border:0;background:none;color:#555">とじる</button></div>';
+    document.body.appendChild(bg);
+    function close(){bg.remove();res()}
+    bg.querySelector('#kz-close').onclick=close;
+    bg.querySelector('#kz-share').onclick=function(){
+      navigator.share({files:[f],title:name}).then(close).catch(function(e){if(e&&e.name==='AbortError')return;close();dl(b,name)});
+    };
+  });
+};
+})();
+</script><a id="kz-home" href="../../" aria-label="アプリ一覧にもどる" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;background:rgba(20,20,20,.62);color:#fff;font:600 12px/1.15 -apple-system,sans-serif;writing-mode:vertical-rl;letter-spacing:.15em;padding:10px 5px;border-radius:0 9px 9px 0;text-decoration:none;min-height:56px;display:flex;align-items:center;justify-content:center">◀一覧</a><style>@media print{#kz-home{display:none!important}}</style><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(function(){});</script></body>
 </html>
