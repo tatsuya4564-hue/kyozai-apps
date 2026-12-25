@@ -14,82 +14,61 @@
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#f3f6fa;color:#14213d;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+body{margin:0;background:#f3f6fa;color:#14213d;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
-header{background:#1f5fa8;color:#fff;padding:22px 18px 26px}
-header .in,main{max-width:900px;margin:0 auto}
-h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:.02em}
-header p{margin:8px 0 0;font-size:14px;opacity:.9}
-main{padding:16px 14px 40px}
-.howto{background:#fff8db;border:2px solid #ffd43b;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:15px}
-.howto b{display:block;font-size:16px;margin-bottom:6px}
-.howto ol{margin:4px 0 0;padding-left:1.4em}
-.howto li{margin:2px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-a.app{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:14px;padding:14px;text-decoration:none;color:inherit;
- box-shadow:0 1px 3px rgba(20,33,61,.12);border-left:8px solid var(--c);min-height:96px}
-a.app:active{transform:scale(.99);background:#eef3fb}
-a.app:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
-.mark{flex:none;width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
-.t{font-weight:700;font-size:17px;line-height:1.3}
-.d{font-size:13px;color:#475569;margin-top:4px;line-height:1.45}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#e3e9f2;padding:6px;border-radius:14px;margin-bottom:10px;position:sticky;top:0;z-index:5}
-.tabs button{font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;min-height:46px;border:0;border-radius:10px;background:transparent;color:#334155;cursor:pointer;padding:4px 2px}
-.tabs button small{display:block;font-size:11px;font-weight:600;opacity:.75}
-.tabs button[aria-selected=true]{background:var(--c);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.tabs button:focus-visible{outline:3px solid #1f5fa8;outline-offset:1px}
-@media(min-width:700px){.tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.sub{margin:2px 2px 10px;font-size:13px;color:#475569;min-height:1em}
-footer{max-width:900px;margin:0 auto;padding:0 14px 30px;font-size:12px;color:#64748b}
+header{background:#1f5fa8;color:#fff;padding:14px 16px}
+header .in,main,footer{max-width:640px;margin:0 auto}
+header .in{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:24px;line-height:1.2}
+header span{font-size:12px;opacity:.85}
+main{padding:10px 12px 24px}
+details.howto{background:#fff8db;border:1.5px solid #ffd43b;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:14px}
+details.howto summary{font-weight:700;cursor:pointer;min-height:28px;display:flex;align-items:center}
+details.howto ol{margin:6px 0 2px;padding-left:1.4em}
+h2{font-size:14px;color:#475569;margin:14px 4px 8px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;background:#fff;border-radius:16px;padding:14px 8px 10px;box-shadow:0 1px 3px rgba(20,33,61,.08)}
+a.tile{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#14213d;-webkit-tap-highlight-color:transparent;border-radius:12px;padding:2px}
+a.tile:active .ic{transform:scale(.93)}
+a.tile:focus-visible{outline:3px solid #1f5fa8;outline-offset:2px}
+.ic{width:62px;height:62px;border-radius:16px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:28px;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:transform .1s}
+.nm{font-size:12px;font-weight:700;line-height:1.3;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+details.about{margin-top:16px;background:#fff;border-radius:14px;padding:10px 14px;font-size:14px}
+details.about summary{font-weight:700;cursor:pointer;min-height:28px;display:flex;align-items:center;color:#334155}
+dl{margin:8px 0 0}dt{font-weight:700;margin-top:8px}dd{margin:2px 0 0;color:#475569;font-size:13px}
+footer{padding:0 14px 24px;font-size:12px;color:#64748b}
+@media(min-width:520px){.ic{width:72px;height:72px;font-size:32px}.nm{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.ic{transition:none}}
 </style>
 </head>
 <body>
-<header><div class="in">
- <h1>教材アプリ</h1>
- <p>使いたいアプリをタップしてください。中身は自動で最新版になります。</p>
-</div></header>
+<header><div class="in"><h1>教材アプリ</h1><span>中身は自動で最新版になります</span></div></header>
 <main>
- <section class="howto" id="howto">
-  <b>はじめに：ホーム画面に追加しておくと、アプリのように1タップで開けます</b>
-  <div id="ios"><ol><li>Safari でこのページを開く</li><li>下（iPadは右上）の <span aria-label="共有">共有ボタン（□に↑）</span> をタップ</li><li>「ホーム画面に追加」→「追加」</li></ol></div>
-  <div id="and" hidden><ol><li>Chrome でこのページを開く</li><li>右上の︙メニューをタップ</li><li>「ホーム画面に追加」（「アプリをインストール」と出ることもあります）</li></ol></div>
-  <div id="pc" hidden><ol><li>Chrome / Edge でこのページを開く</li><li>アドレスバー右の「インストール」アイコン、またはメニューの「アプリをインストール」</li><li>ブックマークしておくだけでも使えます</li></ol></div>
- </section>
- <nav class="tabs" id="tabs" role="tablist" aria-label="教科"></nav>
- <p class="sub" id="tabnote"></p>
- <div class="grid" id="apps" role="tabpanel"></div>
+ <details class="howto" id="howto">
+  <summary>ホーム画面に追加するには（タップで開く）</summary>
+  <ol id="ios"><li>Safari でこのページを開く</li><li>共有ボタン（□に↑）をタップ</li><li>「ホーム画面に追加」→「追加」</li></ol>
+  <ol id="and" hidden><li>Chrome でこのページを開く</li><li>右上の︙メニューをタップ</li><li>「ホーム画面に追加」</li></ol>
+  <ol id="pc" hidden><li>Chrome / Edge でこのページを開く</li><li>メニューの「アプリをインストール」（ブックマークでもOK）</li></ol>
+ </details>
+ <h2>アプリ</h2>
+ <div class="grid" id="apps"></div>
+ <h2>ドライブの教材（プリント・動画・音声）</h2>
+ <div class="grid" id="drive"></div>
+ <details class="about">
+  <summary>それぞれのアプリの説明</summary>
+  <dl id="about"></dl>
+ </details>
 </main>
-<footer>アプリの中の左はしの「◀一覧」で、この画面にもどれます。 ・ 更新日 <span id="ver"></span></footer>
+<footer>アプリの中では、画面の左はしの「◀一覧」でここにもどれます。 ・ 更新日 <span id="ver"></span></footer>
 <script>
 {
-const APPS = [{"slug": "eigo-map", "title": "英語さかのぼりマップ", "desc": "小5〜中3の英語42単元のつながり。英単語・英熟語ツール（一覧・テストを印刷）つき", "color": "#1f5fa8", "sub": "eigo"}, {"slug": "sansu-sugaku-map", "title": "算数・数学さかのぼりマップ", "desc": "小1〜中3。単元を押すと戻る単元が線でつながる。単元チェックのプリントつき", "color": "#d9480f", "sub": "math"}, {"slug": "sansu-map", "title": "算数さかのぼりマップ（小学校）", "desc": "小1〜小6の算数だけの版", "color": "#e67700", "sub": "math"}, {"slug": "rika-map", "title": "理科さかのぼりマップ", "desc": "小3〜中3の理科。単元の土台とチェック問題", "color": "#2b8a3e", "sub": "rika"}, {"slug": "kanji-goku", "title": "漢字・語句ツール", "desc": "愛知入試の漢字・四字熟語・慣用句など。一覧プリントとテストを作って印刷", "color": "#c2255c", "sub": "kokugo"}, {"slug": "kanji50", "title": "漢字50問テスト練習プリント", "desc": "小1〜6の漢字。なぞり書き・50問テスト・まちがい直しプリント", "color": "#862e9c", "sub": "kokugo"}, {"slug": "chikyugi", "title": "世界地理 地球儀", "desc": "中学地理の地名・山脈・河川を地球儀でさがす・クイズ", "color": "#0b7285", "sub": "shakai"}, {"slug": "juken-print", "title": "受験プリント印刷", "desc": "名古屋国際中 グローバル入試向け。練習プリント（例題＋練習）と本番形式の模試3回分。ページを選んでPDFで印刷", "color": "#d7263d", "sub": "juken"}, {"slug": "benkyokku", "title": "ベンキョック（生徒用）", "desc": "TikTokのように縦スワイプで解く学習アプリ。記録はその端末に保存", "color": "#5f3dc4", "sub": "seito"}, {"href": "https://drive.google.com/drive/folders/1RYvBz3RT_LNvbhRwNVVcHGiFaOpp8g3o", "title": "中学教材", "desc": "中1〜中3・受験・テスト対策・動画・リスニング音声など", "color": "#1f5fa8", "sub": "drive", "mark": "中"}, {"href": "https://drive.google.com/drive/folders/1pGcLE_1SgnCbF0AHayi_egodvnrag-gI", "title": "小学教材", "desc": "単元別総復習・単元チェック・さかのぼりチェックなど", "color": "#e67700", "sub": "drive", "mark": "小"}, {"href": "https://drive.google.com/file/d/1Ow1tsdkfPuktkJdnY-QTc6IymqiQbni7/view", "title": "早見表（どこに何があるか）", "desc": "中学教材フォルダの案内（PDF）", "color": "#2b8a3e", "sub": "drive", "mark": "早"}];
-const SUBJ = [
- {id:'eigo',name:'英語',c:'#1f5fa8'},{id:'math',name:'数学',sm:'算数',c:'#d9480f'},{id:'kokugo',name:'国語',c:'#c2255c'},{id:'rika',name:'理科',c:'#2b8a3e'},
- {id:'shakai',name:'社会',c:'#0b7285'},{id:'juken',name:'受験',c:'#d7263d'},{id:'seito',name:'生徒用',c:'#5f3dc4'},{id:'drive',name:'ドライブ',sm:'プリント',c:'#475569'}];
-const NOTE = {drive:'Googleドライブが開きます。PDFは右上の「︙」や共有ボタンから印刷できます。', seito:'生徒が自分のスマホで使うアプリです。'};
-const VER = '2026-12-25-1100';
+const APPS = [{"slug": "eigo-map", "name": "英語マップ", "g": "英", "title": "英語さかのぼりマップ", "desc": "小5〜中3の英語42単元のつながり。英単語・英熟語ツール（一覧・テストを印刷）つき", "color": "#1f5fa8"}, {"slug": "sansu-sugaku-map", "name": "算数・数学マップ", "g": "数", "title": "算数・数学さかのぼりマップ", "desc": "小1〜中3。単元を押すと戻る単元が線でつながる。単元チェックのプリントつき", "color": "#d9480f"}, {"slug": "sansu-map", "name": "算数マップ（小）", "g": "算", "title": "算数さかのぼりマップ（小学校）", "desc": "小1〜小6の算数だけの版", "color": "#e67700"}, {"slug": "kanji-goku", "name": "漢字・語句", "g": "語", "title": "漢字・語句ツール", "desc": "愛知入試の漢字・四字熟語・慣用句など。一覧プリントとテストを作って印刷", "color": "#c2255c"}, {"slug": "kanji50", "name": "漢字50問", "g": "漢", "title": "漢字50問テスト練習プリント", "desc": "小1〜6の漢字。なぞり書き・50問テスト・まちがい直しプリント", "color": "#862e9c"}, {"slug": "rika-map", "name": "理科マップ", "g": "理", "title": "理科さかのぼりマップ", "desc": "小3〜中3の理科。単元の土台とチェック問題", "color": "#2b8a3e"}, {"slug": "chikyugi", "name": "地球儀", "g": "地", "title": "世界地理 地球儀", "desc": "中学地理の地名・山脈・河川を地球儀でさがす・クイズ", "color": "#0b7285"}, {"slug": "juken-print", "name": "受験プリント", "g": "受", "title": "受験プリント印刷", "desc": "名古屋国際中 グローバル入試向け。練習プリント（例題＋練習）と本番形式の模試3回分。ページを選んでPDFで印刷", "color": "#d7263d"}, {"slug": "benkyokku", "name": "ベンキョック", "g": "ベ", "title": "ベンキョック（生徒用）", "desc": "TikTokのように縦スワイプで解く学習アプリ。記録はその端末に保存", "color": "#5f3dc4"}];
+const DRIVE = [{"href": "https://drive.google.com/drive/folders/1RYvBz3RT_LNvbhRwNVVcHGiFaOpp8g3o", "name": "中学教材", "g": "中", "title": "中学教材", "desc": "中1〜中3・受験・テスト対策・動画・リスニング音声など", "color": "#1f5fa8"}, {"href": "https://drive.google.com/drive/folders/1pGcLE_1SgnCbF0AHayi_egodvnrag-gI", "name": "小学教材", "g": "小", "title": "小学教材", "desc": "単元別総復習・単元チェック・さかのぼりチェックなど", "color": "#e67700"}, {"href": "https://drive.google.com/file/d/1Ow1tsdkfPuktkJdnY-QTc6IymqiQbni7/view", "name": "早見表", "g": "早", "title": "早見表（どこに何があるか）", "desc": "中学教材フォルダの案内（PDF）", "color": "#2b8a3e"}];
+const VER = '2026-12-25-1115';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const card = a => {
-  const ext = !!a.href, href = ext ? a.href : `apps/${a.slug}/`;
-  return `<a class="app" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''} style="--c:${esc(a.color)}"><span class="mark" aria-hidden="true">${esc(a.mark || a.title.charAt(0))}</span><span><span class="t">${esc(a.title)}</span><div class="d">${esc(a.desc)}</div></span></a>`;
-};
-let cur = 'eigo';
-try { const t = localStorage.getItem('kz_tab'); if (SUBJ.some(x => x.id === t)) cur = t; } catch (e) {}
-if (SUBJ.some(x => '#' + x.id === location.hash)) cur = location.hash.slice(1);
-function show(id) {
-  cur = id;
-  try { localStorage.setItem('kz_tab', id); } catch (e) {}
-  document.getElementById('tabs').innerHTML = SUBJ.map(x => {
-    const n = APPS.filter(a => a.sub === x.id).length;
-    return `<button type="button" role="tab" id="tab-${x.id}" aria-selected="${x.id === id}" style="--c:${x.c}">${x.name}<small>${x.sm ? x.sm + '・' : ''}${n}こ</small></button>`;
-  }).join('');
-  document.getElementById('apps').innerHTML = APPS.filter(a => a.sub === id).map(card).join('');
-  document.getElementById('tabnote').textContent = NOTE[id] || '';
-}
-document.getElementById('tabs').addEventListener('click', e => {
-  const b = e.target.closest('button[role=tab]'); if (b) show(b.id.slice(4));
-});
-show(cur);
+const tile = (a, href, ext) => `<a class="tile" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''} title="${esc(a.title)}" aria-label="${esc(a.title)}"><span class="ic${ext ? ' f' : ''}" style="--c:${esc(a.color)}" aria-hidden="true">${esc(a.g)}</span><span class="nm">${esc(a.name)}</span></a>`;
+document.getElementById('apps').innerHTML = APPS.map(a => tile(a, `apps/${a.slug}/`, false)).join('');
+document.getElementById('drive').innerHTML = DRIVE.map(a => tile(a, a.href, true)).join('');
+document.getElementById('about').innerHTML = APPS.concat(DRIVE).map(a => `<dt>${esc(a.title)}</dt><dd>${esc(a.desc)}</dd>`).join('');
 document.getElementById('ver').textContent = VER.slice(0, 10);
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (standalone) document.getElementById('howto').hidden = true;
