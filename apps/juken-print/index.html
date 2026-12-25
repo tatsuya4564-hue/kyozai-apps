@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="教材アプリ"><meta name="theme-color" content="#1f5fa8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>受験プリント印刷アプリ</title>
+<meta name="claude:search" content="中学受験の練習プリントと本番形式の模試をまとめた印刷アプリ。A4のページを一覧で見て、印刷したいページにチェックを入れ、PDFにして保存してから印刷する。日ごとの練習プリント、国語・算数の模試、解答ページを選べる。プリント集、教材の印刷ツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141518);--ink:light-dark(#17181c,#ececee);--mute:light-dark(#5d6068,#a4a7ae);--line:light-dark(#dcdde1,#33353b);--card:light-dark(#f4f4f6,#1d1f23);--red:light-dark(#d7263d,#ff5a6e);--redink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Zen Kaku Gothic New','Noto Sans JP',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,label:focus-within{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:28px 20px 8px;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 8px;font-weight:900}
+h1 em{font-style:normal;color:var(--red)}
+.lead{margin:0;color:var(--mute);max-width:62ch}
+.steps{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:15px}
+.steps li{display:flex;align-items:center;gap:8px}
+.steps b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px}
+</style>
+<header>
+<h1>受験プリントを、<em>選んで印刷</em>。</h1>
+<p class="lead">名古屋国際中 グローバル入試（1月17日）に向けた練習プリントと、本番形式の模試3回分です。</p>
+<ol class="steps"><li><b>1</b>印刷したいページにチェック</li><li><b>2</b>「PDFにする」で保存</li><li><b>3</b>PDFを開いて印刷（A4）</li></ol>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar>div{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.count{font-weight:700;margin-right:auto}
+.count span{font-size:24px;color:var(--red)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
+.btn.main{background:var(--red);border-color:var(--red);color:var(--redink);font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.msg{flex-basis:100%;font-size:14px;color:var(--mute);min-height:1.4em}
+.msg.err{color:var(--red)}
+</style>
+<div class="bar"><div>
+<div class="count"><span id="n">0</span> ページ選択中</div>
+<button class="btn" id="clear">選択をクリア</button>
+<button class="btn main" id="make" disabled>選んだページをPDFにする</button>
+<div class="msg" id="msg" role="status"></div>
+</div></div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px 20px 60px}
+.grp{margin-top:26px}
+.grp h2{font-size:22px;margin:0 0 4px}
+.grp .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+.chip.on{border-color:var(--red);background:var(--red);color:var(--redink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{position:relative;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:6px;cursor:pointer}
+.card.on{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.card img{display:block;width:100%;aspect-ratio:210/297;object-fit:cover;border-radius:4px;background:#fff}
+.card .lbl{font-size:13px;line-height:1.35;margin:6px 2px 2px;min-height:2.7em}
+.card .kind{font-size:12px;color:var(--mute)}
+.card .kind.ans{color:var(--red);font-weight:700}
+.tick{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:8px;border:2px solid #999;background:#fff;display:grid;place-items:center;color:#fff;font-weight:900}
+.card.on .tick{background:var(--red);border-color:var(--red)}
+.zoom{position:absolute;top:10px;right:10px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #999;background:#fff;color:#222;font-size:13px}
+</style>
+<main id="list"></main>
+
+<style>
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,760px);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.vw{background:var(--bg);border-radius:12px;padding:12px}
+.vw img{display:block;width:100%;height:auto;border-radius:4px;background:#fff}
+.vh{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.vh strong{margin-right:auto;font-size:15px}
+</style>
+<dialog id="dlg"><div class="vw">
+<div class="vh"><strong id="vt"></strong><button class="btn" id="vprev">← 前</button><button class="btn" id="vnext">次 →</button><button class="btn" id="vsel"></button><button class="btn" id="vclose">閉じる</button></div>
+<img id="vimg" alt="">
+</div></dialog>
+
+<script id="pages" type="application/json">[{"id": "w1-d1-m", "group": "第1週 練習プリント", "label": "Day 1 12/16 算数（割合）", "kind": "問題"}, {"id": "w1-d1-k", "group": "第1週 練習プリント", "label": "Day 1 12/16 国語（接続語・抜き出し）", "kind": "問題"}, {"id": "w1-d2-m", "group": "第1週 練習プリント", "label": "Day 2 12/17 算数（速さ）", "kind": "問題"}, {"id": "w1-d2-k", "group": "第1週 練習プリント", "label": "Day 2 12/17 国語（物語の心情）", "kind": "問題"}, {"id": "w1-d3-m", "group": "第1週 練習プリント", "label": "Day 3 12/18 算数（比）", "kind": "問題"}, {"id": "w1-d3-k", "group": "第1週 練習プリント", "label": "Day 3 12/18 国語（説明文の要旨）", "kind": "問題"}, {"id": "w1-d4-m", "group": "第1週 練習プリント", "label": "Day 4 12/19 算数（面積）", "kind": "問題"}, {"id": "w1-d4-k", "group": "第1週 練習プリント", "label": "Day 4 12/19 国語（敬語・短い作文）", "kind": "問題"}, {"id": "w1-d5-m", "group": "第1週 練習プリント", "label": "Day 5 12/20 算数（比例・水そう）", "kind": "問題"}, {"id": "w1-d5-k", "group": "第1週 練習プリント", "label": "Day 5 12/20 国語（指示語）", "kind": "問題"}, {"id": "w1-d6-m", "group": "第1週 練習プリント", "label": "Day 6 12/21 算数（角度）", "kind": "問題"}, {"id": "w1-d6-k", "group": "第1週 練習プリント", "label": "Day 6 12/21 国語（心情の変化と記述）", "kind": "問題"}, {"id": "w1-d7-m", "group": "第1週 練習プリント", "label": "Day 7 12/22 算数（速さと比のまとめ）", "kind": "問題"}, {"id": "w1-d7-k", "group": "第1週 練習プリント", "label": "Day 7 12/22 国語（意見文と自分の考え）", "kind": "問題"}, {"id": "w1-ans", "group": "第1週 練習プリント", "label": "解答（第1週）", "kind": "解答"}, {"id": "m1-k1", "group": "本番形式 第1回", "label": "国語 1/5（一・二）", "kind": "問題"}, {"id": "m1-k2", "group": "本番形式 第1回", "label": "国語 2/5（三 本文）", "kind": "問題"}, {"id": "m1-k3", "group": "本番形式 第1回", "label": "国語 3/5（三 問い）", "kind": "問題"}, {"id": "m1-k4", "group": "本番形式 第1回", "label": "国語 4/5（四 本文）", "kind": "問題"}, {"id": "m1-k5", "group": "本番形式 第1回", "label": "国語 5/5（四 問い）", "kind": "問題"}, {"id": "m1-s1", "group": "本番形式 第1回", "label": "算数 1/3（1・2）", "kind": "問題"}, {"id": "m1-s2", "group": "本番形式 第1回", "label": "算数 2/3（3・4）", "kind": "問題"}, {"id": "m1-s3", "group": "本番形式 第1回", "label": "算数 3/3（5・6）", "kind": "問題"}, {"id": "m1-ans", "group": "本番形式 第1回", "label": "解答（第1回）", "kind": "解答"}, {"id": "m2-k1", "group": "本番形式 第2回", "label": "国語 1/5（一・二）", "kind": "問題"}, {"id": "m2-k2", "group": "本番形式 第2回", "label": "国語 2/5（三 本文）", "kind": "問題"}, {"id": "m2-k3", "group": "本番形式 第2回", "label": "国語 3/5（三 問い）", "kind": "問題"}, {"id": "m2-k4", "group": "本番形式 第2回", "label": "国語 4/5（四 本文）", "kind": "問題"}, {"id": "m2-k5", "group": "本番形式 第2回", "label": "国語 5/5（四 問い）", "kind": "問題"}, {"id": "m2-s1", "group": "本番形式 第2回", "label": "算数 1/3（1・2）", "kind": "問題"}, {"id": "m2-s2", "group": "本番形式 第2回", "label": "算数 2/3（3・4）", "kind": "問題"}, {"id": "m2-s3", "group": "本番形式 第2回", "label": "算数 3/3（5・6）", "kind": "問題"}, {"id": "m2-ans", "group": "本番形式 第2回", "label": "解答（第2回）", "kind": "解答"}, {"id": "m3-k1", "group": "本番形式 第3回", "label": "国語 1/5（一・二）", "kind": "問題"}, {"id": "m3-k2", "group": "本番形式 第3回", "label": "国語 2/5（三 本文）", "kind": "問題"}, {"id": "m3-k3", "group": "本番形式 第3回", "label": "国語 3/5（三 問い）", "kind": "問題"}, {"id": "m3-k4", "group": "本番形式 第3回", "label": "国語 4/5（四 本文）", "kind": "問題"}, {"id": "m3-k5", "group": "本番形式 第3回", "label": "国語 5/5（四 問い）", "kind": "問題"}, {"id": "m3-s1", "group": "本番形式 第3回", "label": "算数 1/3（1・2）", "kind": "問題"}, {"id": "m3-s2", "group": "本番形式 第3回", "label": "算数 2/3（3・4）", "kind": "問題"}, {"id": "m3-s3", "group": "本番形式 第3回", "label": "算数 3/3（5・6）", "kind": "問題"}, {"id": "m3-ans", "group": "本番形式 第3回", "label": "解答（第3回）", "kind": "解答"}]</script>
+<script>
+{
+const pages = JSON.parse(document.getElementById('pages').textContent);
+const groups = [...new Set(pages.map(p => p.group))];
+const KEY = 'print-sel-v1';
+let sel = new Set();
+try { sel = new Set(JSON.parse(localStorage.getItem(KEY) || '[]').filter(id => pages.some(p => p.id === id))); } catch (e) {}
+const $ = id => document.getElementById(id);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...sel])); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const SUB = {
+  '第1週 練習プリント': '12/16〜12/22。両面印刷すると、表が算数・裏が国語の1日1枚になります。',
+};
+function presets(g) {
+  const ps = pages.filter(p => p.group === g);
+  if (g.startsWith('第1週')) {
+    const days = [...new Set(ps.filter(p => p.kind === '問題').map(p => p.label.split(' ')[0] + ' ' + p.label.split(' ')[1]))];
+    return [['全部', ps], ...days.map(d => [d, ps.filter(p => p.label.startsWith(d + ' ') && p.kind === '問題')]), ['問題だけ', ps.filter(p => p.kind === '問題')], ['解答', ps.filter(p => p.kind === '解答')]];
+  }
+  return [['全部', ps], ['国語', ps.filter(p => p.label.startsWith('国語'))], ['算数', ps.filter(p => p.label.startsWith('算数'))], ['問題だけ', ps.filter(p => p.kind === '問題')], ['解答', ps.filter(p => p.kind === '解答')]];
+}
+function render() {
+  $('list').innerHTML = groups.map((g, gi) => {
+    const ps = pages.filter(p => p.group === g);
+    const chips = presets(g).map(([name, list], i) => {
+      const on = list.length && list.every(p => sel.has(p.id));
+      return `<button class="chip${on ? ' on' : ''}" data-g="${gi}" data-i="${i}" aria-pressed="${on}">${esc(name)}</button>`;
+    }).join('');
+    const cards = ps.map(p => `<div class="card${sel.has(p.id) ? ' on' : ''}" data-id="${p.id}" role="checkbox" tabindex="0" aria-checked="${sel.has(p.id)}">
+      <span class="tick">${sel.has(p.id) ? '✓' : ''}</span><button class="zoom" data-z="${p.id}">拡大</button>
+      <img src="thumbs/${p.id}.jpg" alt="${esc(p.label)}" loading="lazy">
+      <div class="lbl">${esc(p.label)}</div><div class="kind${p.kind === '解答' ? ' ans' : ''}">${p.kind}</div></div>`).join('');
+    const sub = SUB[g] || '国語・算数 各50分・100点。国語は5ページ、算数は3ページです。';
+    return `<section class="grp"><h2>${esc(g)}</h2><p class="sub">${esc(sub)}</p><div class="chips">${chips}</div><div class="cards">${cards}</div></section>`;
+  }).join('');
+  $('n').textContent = sel.size;
+  $('make').disabled = sel.size === 0;
+}
+function toggle(id) { sel.has(id) ? sel.delete(id) : sel.add(id); save(); render(); }
+
+$('list').addEventListener('click', e => {
+  const z = e.target.closest('[data-z]');
+  if (z) { e.stopPropagation(); openView(z.dataset.z); return; }
+  const c = e.target.closest('.chip');
+  if (c) {
+    const list = presets(groups[+c.dataset.g])[+c.dataset.i][1];
+    const all = list.every(p => sel.has(p.id));
+    list.forEach(p => all ? sel.delete(p.id) : sel.add(p.id));
+    save(); render(); return;
+  }
+  const card = e.target.closest('.card');
+  if (card) toggle(card.dataset.id);
+});
+$('list').addEventListener('keydown', e => {
+  const card = e.target.closest('.card');
+  if (card && (e.key === ' ' || e.key === 'Enter') && e.target === card) { e.preventDefault(); toggle(card.dataset.id); }
+});
+$('clear').addEventListener('click', () => { sel.clear(); save(); render(); msg(''); });
+
+let cur = 0;
+function openView(id) { cur = pages.findIndex(p => p.id === id); showView(); $('dlg').showModal(); }
+function showView() {
+  const p = pages[cur];
+  $('vt').textContent = `${p.group}｜${p.label}`;
+  $('vimg').src = `pages/${p.id}.jpg`; $('vimg').alt = p.label;
+  $('vsel').textContent = sel.has(p.id) ? '✓ 選択中' : 'このページを選ぶ';
+}
+$('vprev').addEventListener('click', () => { cur = (cur - 1 + pages.length) % pages.length; showView(); });
+$('vnext').addEventListener('click', () => { cur = (cur + 1) % pages.length; showView(); });
+$('vsel').addEventListener('click', () => { toggle(pages[cur].id); showView(); });
+$('vclose').addEventListener('click', () => $('dlg').close());
+$('dlg').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') $('vprev').click(); if (e.key === 'ArrowRight') $('vnext').click(); });
+
+function msg(t, err) { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); }
+
+let dl = null;
+const ready = window.claude?.use ? Promise.race([window.claude.use('downloads').then(d => (dl = d)).catch(() => null), new Promise(r => setTimeout(r, 4000))]) : Promise.resolve(null);
+
+$('make').addEventListener('click', async () => {
+  const list = pages.filter(p => sel.has(p.id));
+  if (!list.length) return;
+  if (!window.jspdf) { msg('PDFを作る部品を読みこみ中です。少し待ってからもう一度押してください。', true); return; }
+  $('make').disabled = true;
+  try {
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    for (let i = 0; i < list.length; i++) {
+      msg(`PDFを作っています… ${i + 1} / ${list.length} ページ`);
+      const buf = await (await fetch(`pages/${list[i].id}.jpg`)).arrayBuffer();
+      if (i) doc.addPage('a4', 'portrait');
+      doc.addImage(new Uint8Array(buf), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    }
+    const blob = doc.output('blob');
+    await ready;
+    const first = list[0].label.replace(/\//g, '-').replace(/[（）()]/g, ' ').replace(/\s+/g, ' ').trim();
+    const name = `プリント ${first}${list.length > 1 ? ` ほか${list.length - 1}ページ` : ''}.pdf`;
+    if (dl) await dl.save({ filename: name, data: blob });
+    else if (window.KZ_SAVE) await window.KZ_SAVE(blob, name);
+    else { msg('この画面ではPDFを保存できません。claude.aiか教材アプリで開いてください。', true); return; }
+    msg(`${list.length}ページのPDFを保存しました。開いてA4で印刷してください（「実際のサイズ」または100%がおすすめ）。`);
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'declined') msg('保存をやめました。もう一度押すと作り直せます。');
+    else if (code === 'rate_limited') msg('保存の確認がすでに開いています。そちらを閉じてから押してください。', true);
+    else if (code === 'host_unavailable' || code === 'unavailable') msg('このアプリ（表示）ではファイルを保存できません。ブラウザかパソコンで開いてください。', true);
+    else msg('PDFを作れませんでした。ページを再読みこみして、もう一度試してください。', true);
+  } finally { $('make').disabled = sel.size === 0; }
+});
+
+render();
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+var ua=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.KZ_IOS=IOS;
+if(IOS){var st=document.createElement('style');st.textContent='#btnprint,#print{display:none!important}';document.head.appendChild(st);}
+function dl(b,name){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
+window.KZ_SAVE=function(b,name){
+  var f=null;try{f=new File([b],name,{type:'application/pdf'})}catch(e){}
+  var canShare=f&&navigator.canShare&&navigator.canShare({files:[f]});
+  if(!(IOS||/Android/.test(ua))||!canShare){dl(b,name);return Promise.resolve()}
+  return new Promise(function(res){
+    var bg=document.createElement('div');
+    bg.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+    bg.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:360px;width:100%;font:16px/1.5 -apple-system,sans-serif;text-align:center">'+
+      '<div style="font-weight:700;font-size:18px;margin-bottom:6px">PDFができました</div>'+
+      '<div style="font-size:14px;color:#444;margin-bottom:14px">下のボタンを押して、出てきたメニューの<b>「プリント」</b>で印刷できます。<br>「\u30d5\u30a1\u30a4\u30eb\u306b\u4fdd\u5b58」で保存もできます。</div>'+
+      '<button type="button" id="kz-share" style="width:100%;font:700 17px -apple-system,sans-serif;padding:14px;border:0;border-radius:12px;background:#1f5fa8;color:#fff">印刷・保存する</button>'+
+      '<button type="button" id="kz-close" style="width:100%;margin-top:8px;font:15px -apple-system,sans-serif;padding:10px;border:0;background:none;color:#555">とじる</button></div>';
+    document.body.appendChild(bg);
+    function close(){bg.remove();res()}
+    bg.querySelector('#kz-close').onclick=close;
+    bg.querySelector('#kz-share').onclick=function(){
+      navigator.share({files:[f],title:name}).then(close).catch(function(e){if(e&&e.name==='AbortError')return;close();dl(b,name)});
+    };
+  });
+};
+})();
+</script><a id="kz-home" href="../../" aria-label="アプリ一覧にもどる" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;background:rgba(20,20,20,.62);color:#fff;font:600 12px/1.15 -apple-system,sans-serif;writing-mode:vertical-rl;letter-spacing:.15em;padding:10px 5px;border-radius:0 9px 9px 0;text-decoration:none;min-height:56px;display:flex;align-items:center;justify-content:center">◀一覧</a><style>@media print{#kz-home{display:none!important}}</style><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(function(){});</script></body>
+</html>
