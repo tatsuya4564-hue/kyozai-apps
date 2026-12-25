@@ -8,11 +8,13 @@
 - パスはすべて相対パス（GitHub Pages の /kyozai-apps/ の下でも動くように）
 
 ## 更新のしかた（Claude 向け）
+※ このリポジトリが正本。プロジェクトファイルの build.py で作り直すと、あとから足したアプリ（juken-print など）が消えるので使わないこと。
+
 1. `apps/<名前>/index.html` を直す（または claude.ai 側で直した HTML を取り出して置きかえる）。
    置きかえるときは、`<head>` 直後の manifest などのタグと、`</body>` 直前の「◀一覧」タブ＋service worker 登録を残すこと。
    claude.ai 専用の `window.claude.use('downloads')` は外では使えないので、ふつうのダウンロードにする（英語マップ・漢字語句ツールは対応済み）。
 2. `sw.js` の `VERSION` と `index.html` の更新日を新しくする。
-3. 新しいアプリを足すときは `apps/<名前>/` を作り、`index.html` の `APPS` と `sw.js` の `CORE` に足す。
+3. 新しいアプリを足すときは `apps/<名前>/` を作り、`index.html` の `APPS`（`sub` に教科タブ：eigo / math / kokugo / rika / shakai / juken / seito / drive）と `sw.js` の `CORE` に足す。
 4. commit して main に push。
 
 ## アプリと元のアーティファクト
