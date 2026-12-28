@@ -8,8 +8,13 @@ function startPractice(done, exit) {
   A('saveSettings', { v: { title: '保護者懇談会', place: '教室', sender: '見本教室', deadline: iso(10) } });
   A('addFamilies', { list: ['青木 そら,小3', '石井 はる,小4', '上野 りん,小2', '江口 ゆうと,小5', '大西 めい,小1', '加藤 そうた,小4', '木村 あおい,小3', '小林 みなと,小6'].map(function (x) { x = x.split(','); return { name: x[0], grade: x[1] }; }) });
   async function sample() {
-    var s = S.slots.filter(function (x) { return !x.closed; }).map(function (x) { return x.id; }), pat = [[0, 1], [0], [1, 2, 3], [0, 1, 2], [4, 5, 6], [4], [3, 7, 8], [5, 6, 9]];
-    S.families.forEach(function (f, i) { if (S.replies.some(function (r) { return r.family === f.id; })) return; var ok = (pat[i] || [i]).map(function (k) { return s[k % s.length]; }).filter(function (v, k, a) { return v && a.indexOf(v) === k; }); n++; KD.handle(S, { side: 'parent', 'do': 'reply', t: f.token, ok: ok, first: ok[0] }, env(), false); });
+    // 1回目は4家庭だけ答える。残りは2回目（先に決定された時間は、本番と同じで選べない）
+    var pat = [[0, 1], [0], [1, 2, 3], [0, 1, 2], [4, 5, 6], [4], [3, 7, 8], [5, 6, 9]], all = S.slots.map(function (x) { return x.id; });
+    S.families.map(function (f, i) { return [f, i]; }).filter(function (x) { return !S.replies.some(function (r) { return r.family === x[0].id; }) && !S.assigns.some(function (a) { return a.family === x[0].id; }); }).slice(0, 4).forEach(function (x) {
+      var free = S.slots.filter(function (s) { return !s.closed && !S.assigns.some(function (a) { return a.slot === s.id && a.status !== 'auto'; }); }).map(function (s) { return s.id; });
+      var ok = (pat[x[1]] || [x[1]]).map(function (k) { return all[k % all.length]; }).filter(function (v, k, a) { return free.indexOf(v) >= 0 && a.indexOf(v) === k; }); if (!ok.length) ok = free.slice(0, 2);
+      n++; KD.handle(S, { side: 'parent', 'do': 'reply', t: x[0].token, ok: ok, first: ok[0], none: !ok.length }, env(), false);
+    });
   }
   function show(w) {
     who = w; if (stop) { stop(); stop = null; } document.body.innerHTML = '<div class="prac"><span>' + (w ? '練習中：保護者のスマホ' : '練習中：本物の保護者には届きません') + '</span><button type="button">' + (w ? '塾の画面に戻る' : '保護者の画面を見る') + '</button></div><div id="app"></div>' + (w || !exit ? '' : '<div class="kd"><main style="padding-top:0;margin-top:-90px"><button type="button" id="p-exit">練習を終わる</button></main></div>');

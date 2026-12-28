@@ -421,7 +421,7 @@ function mountParent(root, api, key) {
     if (pub && !tok) {
       var m = saved(); if (m) { F.name = m.name; F.pin = m.pin; if (await look(true)) return; }
       var r = await call('pubGet'); if (!r.ok) return bad(r.error);
-      D = r.data; go(D.told ? 'look' : 'top'); return;
+      D = r.data; go(D.told && D.closed ? 'look' : 'top'); return;
     }
     var g = await call('get'); if (!g.ok) return bad(g.error);
     D = g.data; if (D.reply) { F.ok = D.reply.ok.filter(function (i) { return (D.slots || []).some(function (s) { return s.id === i; }); }); F.first = D.reply.first; F.none = !!D.reply.none; F.comment = D.reply.comment; }
@@ -443,7 +443,7 @@ function mountParent(root, api, key) {
   var V = {
     load: function () { return '<p>読み込んでいます…</p>'; },
     bad: function () { return '<h1>開けませんでした</h1><p>' + esc(msg) + '</p>' + b('reload', 'もう一度読み込む'); },
-    top: function () { return '<h1>日時のご希望をお知らせください</h1>' + (D.closed ? '<p>回答の受付は終わりました。まだの方は、教室へ直接ご連絡ください。</p>' : '<p>1分ほどで終わります。</p>' + (D.deadline ? '<p>締切：<b>' + esc(KD.day(D.deadline)) + '</b></p>' : '') + b('who', '希望の時間を選ぶ', 'main')) + '<div class="menu"><p class="sub">もう回答した方</p>' + b('tolook', '自分の回答・日時を見る') + '</div>'; },
+    top: function () { if (D.told) return '<h1>どちらですか？</h1><h2>もう回答した方</h2>' + b('tolook', '決まった日時を見る', 'main') + '<h2>まだ回答していない方</h2>' + (D.deadline ? '<p>締切：<b>' + esc(KD.day(D.deadline)) + '</b></p>' : '') + b('who', '希望の時間を選ぶ', 'main'); return '<h1>日時のご希望をお知らせください</h1>' + (D.closed ? '<p>回答の受付は終わりました。まだの方は、教室へ直接ご連絡ください。</p>' : '<p>1分ほどで終わります。</p>' + (D.deadline ? '<p>締切：<b>' + esc(KD.day(D.deadline)) + '</b></p>' : '') + b('who', '希望の時間を選ぶ', 'main')) + '<div class="menu"><p class="sub">もう回答した方</p>' + b('tolook', '自分の回答・日時を見る') + '</div>'; },
     who: function () { return '<h1>お名前を教えてください</h1>' + who(true) + err() + b('totime', '次へ', 'main'); },
     look: function () { return '<h1>決まった日時を見る</h1>' + who(false) + err() + b('look', '見る', 'main') + (D.closed ? '<p class="sub">まだ回答していない方は、教室へ直接ご連絡ください。</p>' : '<div class="menu"><p class="sub">まだ回答していない方</p>' + b('who', '希望の時間を選ぶ') + '</div>'); },
     time: function () {
