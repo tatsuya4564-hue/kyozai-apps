@@ -15,7 +15,6 @@ function onOpen() {
 }
 function setup() {
   var P = PropertiesService.getScriptProperties();
-  P.setProperty('SHEET', SpreadsheetApp.getActiveSpreadsheet().getId());
   if (!P.getProperty('ADMIN')) P.setProperty('ADMIN', newCode_());
   MailApp.getRemainingDailyQuota(); // メール送信の許可をここで一緒にもらう
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -48,7 +47,7 @@ function newCode_() {
   return s;
 }
 function newToken_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 20); }
-function book_() { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET')); }
+function book_() { return SpreadsheetApp.getActiveSpreadsheet(); } // このスクリプトが付いているスプレッドシートだけを使う
 function env_(ss) {
   return {
     now: Date.now(),

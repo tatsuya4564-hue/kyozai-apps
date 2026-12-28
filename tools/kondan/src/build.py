@@ -14,4 +14,4 @@ site='<link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-to
 sw='\nif("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(function(){});'
 W('kondan/index.html',page('懇談会の日程',core+ui+R('parent.js')+R('boot-parent.js'),priv))
 W('apps/kondan/index.html',page('懇談会の日程',"var DEP = '"+dep+"';\n"+core+ui+R('parent.js')+R('admin.js')+R('practice.js')+R('boot-admin.js')+sw,site+priv))
-W('tools/kondan/Code.gs.txt',core.replace("if (typeof module !== 'undefined') module.exports = KD;\n",'')+R('sheet.js'))
+W('tools/kondan/Code.gs.txt','/** @OnlyCurrentDoc ほかのスプレッドシートは見ない */\n'+core.replace("if (typeof module !== 'undefined') module.exports = KD;\n",'')+R('sheet.js'))
