@@ -30,6 +30,7 @@ input,select,textarea{width:100%;min-height:62px;border:2px solid #6b7686;border
 ul{list-style:none;padding:0;margin:12px 0}li{border-top:2px solid #e1e5ea;padding:12px 0}li b{font-size:22px}li:last-child{border-bottom:2px solid #e1e5ea}
 .pick button{display:flex;align-items:center;gap:14px;text-align:left;border-color:var(--line);color:var(--ink);font-size:23px;margin:10px 0;font-variant-numeric:tabular-nums}.pick button::before{content:"";width:36px;height:36px;border:2.5px solid #6b7686;border-radius:50%;flex:none;display:grid;place-items:center}.pick button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.pick button[aria-pressed=true]::before{content:"✓";background:#fff;color:var(--blue);border-color:#fff;font-size:26px;line-height:1}.pick small{font-size:16px;font-weight:400;display:block}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.kd .seg button{margin:0;padding:8px 2px;border-color:var(--line);color:var(--ink)}.kd .seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal span{font-size:16px;color:var(--sub)}.kd .cal button{margin:0;padding:0;min-height:50px;border-radius:12px;border-color:transparent;color:var(--ink);background:#eef1f5}.kd .cal button[aria-pressed=true]{background:var(--blue);color:#fff}.kd .cal button:disabled{background:none;color:#8b94a1}.calh{display:grid;grid-template-columns:84px 1fr 84px;align-items:center;text-align:center;font-weight:700;font-size:22px;margin:14px 0}.kd .calh button{min-height:52px;margin:0;font-size:18px;padding:4px}
 .final{background:var(--blue);color:#fff;border-radius:20px;padding:26px 20px;margin:18px 0;font-size:20px}.final b{display:block;font-size:34px;line-height:1.35}
@@ -488,7 +489,26 @@ function mountParent(root, api, key) {
 function mountAdmin(root, api, opt) {
   var S = null, today = '', dead = false, seq = 0, dirty = false, copied = '', q = '', sel = null, F = {};
   var stack = [{ p: 'home' }], gen = null;
-  function newGen() { gen = { dates: [], from: '16:00', to: '19:00', len: 15, gap: 5, bfrom: '', bto: '', month: today.slice(0, 7) }; }
+  function newGen() { gen = { dates: [], len: 30, own: false, gap: 0, am: true, from: '10:00', to: '14:00', bfrom: '12:00', bto: '13:00', pm: true, pfrom: '21:10', pn: 1, month: today.slice(0, 7) }; }
+  function mi(t) { return +t.slice(0, 2) * 60 + +t.slice(3); } function hm(n) { return ('0' + Math.floor(n / 60)).slice(-2) + ':' + ('0' + n % 60).slice(-2); }
+  // 授業の前と後の、それぞれの時間帯（サーバーの addSlots に渡す形）
+  function bands() {
+    var L = +gen.len, G = +gen.gap, o = []; if (gen.am) o.push({ from: gen.from, to: gen.to, bfrom: gen.bfrom, bto: gen.bto, len: L, gap: G });
+    if (gen.pm) o.push({ from: gen.pfrom, to: hm(mi(gen.pfrom) + gen.pn * L + (gen.pn - 1) * G), bfrom: '', bto: '', len: L, gap: G }); return o;
+  }
+  // 作る前に見せる時間。だめなときは err に理由が入る
+  function plan() {
+    var L = +gen.len, G = +gen.gap, out = [], err = '';
+    if (!(L >= 5 && L <= 180) || L % 1) return { err: '1家庭の時間は、5〜180の数字で入れてください' };
+    if (!gen.am && !gen.pm) return { err: '「授業の前」か「授業の後」を選んでください' };
+    if (gen.am && !!gen.bfrom !== !!gen.bto) return { err: '休憩は、始まりと終わりの両方を選んでください' };
+    if (gen.am && gen.bfrom && gen.bfrom >= gen.bto) return { err: '休憩の終わりは、始まりより後にしてください' };
+    if (gen.am && gen.from >= gen.to) return { err: '終わりは、始まりより後にしてください' };
+    if (gen.pm && mi(gen.pfrom) + gen.pn * L + (gen.pn - 1) * G > 1439) return { err: '授業の後の時間が、夜12時を過ぎてしまいます' };
+    bands().forEach(function (d) { var n = out.length; for (var t = mi(d.from); t + L <= mi(d.to);) { if (d.bfrom && t < mi(d.bto) && t + L > mi(d.bfrom)) { t = mi(d.bto); continue; } if (out.some(function (o) { return o[0] < t + L && o[1] > t; })) err = '授業の前と後の時間が重なっています'; out.push([t, t + L]); t += L + G; } if (out.length === n) err = 'この時間の中に、1家庭も入りません'; });
+    return { err: err, list: out };
+  }
+  function preview() { var p = plan(); return p.err ? '<p class="err">' + p.err + '</p>' : '<div class="warn"><p><b>1日に' + p.list.length + '家庭</b></p>' + p.list.map(function (t) { return '<div>' + hm(t[0]) + ' 〜 ' + hm(t[1]) + '</div>'; }).join('') + '</div>'; }
   var fam = function (id) { return S.families.find(function (f) { return f.id === id; }); }, slot = function (id) { return S.slots.find(function (s) { return s.id === id; }); };
   var asg = function (f) { return S.assigns.find(function (a) { return a.family === f; }); }, rep = function (f) { return S.replies.find(function (r) { return r.family === f; }); }, at = function (s) { return S.assigns.find(function (a) { return a.slot === s; }); };
   function b(act, t, c, id, x) { return '<button type="button" data-act="' + act + '"' + (id != null ? ' data-id="' + esc(id) + '"' : '') + (x ? ' data-x="' + esc(x) + '"' : '') + (c ? ' class="' + c + '"' : '') + '>' + t + '</button>'; }
@@ -556,8 +576,8 @@ function mountAdmin(root, api, opt) {
   }];
   function inbox() { return S.inbox.length ? '<div class="warn"><p><b>だれの回答か、確かめてください（' + S.inbox.length + '）</b></p>' + S.inbox.map(function (i) { return row('go', 'inbox', esc(i.name), esc(i.grade), '', '', i.id); }).join('') + '</div>' : ''; }
   function basics() { var g = S.settings; return '<label><span>教室の名前</span><input id="s-sender" value="' + esc(g.sender) + '" placeholder="例：遊comm. 〇〇教室"></label><label><span>懇談会の場所</span><input id="s-place" value="' + esc(g.place) + '" placeholder="例：教室"></label><label><span>回答の締切</span><input id="s-deadline" type="date" min="' + today + '" value="' + esc(g.deadline) + '"></label>'; }
-  function times(k, v, empty) { var o = empty ? '<option value="">なし</option>' : ''; for (var m = 8 * 60; m <= 22 * 60; m += 5) { var t = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); if (m % 15 === 0 || t === v) o += '<option' + (t === v ? ' selected' : '') + '>' + t + '</option>'; } return '<select id="g-' + k + '">' + o + '</select>'; }
-  function seg(k, list) { return '<div class="seg">' + list.map(function (v) { return '<button type="button" data-act="seg" data-id="' + k + '" data-x="' + v + '" aria-pressed="' + (gen[k] === v) + '">' + v + '分</button>'; }).join('') + '</div>'; }
+  function times(k, v, empty) { var o = empty ? '<option value="">なし</option>' : ''; for (var m = 8 * 60; m <= 23 * 60; m += 5) { var t = ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); if (m % 10 === 0 || m % 15 === 0 || t === v) o += '<option' + (t === v ? ' selected' : '') + '>' + t + '</option>'; } return '<select id="g-' + k + '">' + o + '</select>'; }
+  function seg(k, list, u, three) { return '<div class="seg' + (three ? ' three' : '') + '">' + list.map(function (v) { return '<button type="button" data-act="seg" data-id="' + k + '" data-x="' + v + '" aria-pressed="' + (gen[k] === v) + '">' + v + u + '</button>'; }).join('') + '</div>'; }
   function cal() {
     var y = +gen.month.slice(0, 4), m = +gen.month.slice(5), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), h = '';
     '日月火水木金土'.split('').forEach(function (w) { h += '<span>' + w + '</span>'; }); for (var i = 0; i < first; i++) h += '<span></span>';
@@ -576,7 +596,13 @@ function mountAdmin(root, api, opt) {
     step: function (t) { return STEPS[+t.x](facts()); },
     again: function () { return '<h1>もう一度お願いする</h1><p>全員に送っても大丈夫な文です。</p>' + sendAll('tplRemindAll'); },
     make: function () { return '<h1>懇談会をする日を、<br>ぜんぶ押してください</h1>' + cal() + '<div class="foot">' + b('daysok', gen.dates.length ? gen.dates.length + '日選びました。次へ' : '日にちを選んでください', 'main') + '</div>'; },
-    make2: function () { return '<h1>時間を決めます</h1><p>' + gen.dates.map(function (d) { return esc(KD.day(d)); }).join('、') + '</p><div class="two"><label><span>始まり</span>' + times('from', gen.from) + '</label><label><span>終わり</span>' + times('to', gen.to) + '</label></div><h2>1家庭は何分ですか</h2>' + seg('len', [10, 15, 20, 30]) + '<h2>次の家庭までの間は</h2>' + seg('gap', [0, 5, 10, 15]) + '<details' + (gen.bfrom ? ' open' : '') + '><summary>途中で休憩を入れる</summary><div class="two"><label><span>休憩の始まり</span>' + times('bfrom', gen.bfrom, 1) + '</label><label><span>休憩の終わり</span>' + times('bto', gen.bto, 1) + '</label></div></details>' + b('addSlots', 'この時間で作る', 'main') + '<p class="sub">日によって時間が違うときは、日を分けて作ってください。</p>'; },
+    make2: function () {
+      var on = function (k, t) { return '<div class="pick"><button type="button" data-act="band" data-id="' + k + '" aria-pressed="' + gen[k] + '">' + t + '</button></div>'; };
+      return '<h1>時間を決めます</h1><p>' + gen.dates.map(function (d) { return esc(KD.day(d)); }).join('、') + '</p><h2>1家庭は何分ですか</h2><div class="seg three">' + [30, 45].map(function (v) { return '<button type="button" data-act="len" data-id="' + v + '" aria-pressed="' + (!gen.own && gen.len === v) + '">' + v + '分</button>'; }).join('') + '<button type="button" data-act="len" data-id="own" aria-pressed="' + gen.own + '">ほか</button></div>' + (gen.own ? '<label><span>何分にしますか（数字を入れる）</span><input id="g-len" type="text" inputmode="numeric" maxlength="3" value="' + esc(gen.len) + '" placeholder="例：20"></label>' : '') +
+        '<h2>いつしますか</h2>' + on('am', '授業の前') + (gen.am ? '<div class="two"><label><span>始まり</span>' + times('from', gen.from) + '</label><label><span>終わり</span>' + times('to', gen.to) + '</label><label><span>休憩の始まり</span>' + times('bfrom', gen.bfrom, 1) + '</label><label><span>休憩の終わり</span>' + times('bto', gen.bto, 1) + '</label></div>' : '') +
+        on('pm', '授業の後') + (gen.pm ? '<label><span>始まり</span>' + times('pfrom', gen.pfrom) + '</label><p><b>何家庭しますか</b></p>' + seg('pn', [1, 2, 3], '家庭', 1) : '') +
+        '<h2>次の家庭までの間</h2>' + seg('gap', [0, 5, 10, 15], '分') + '<h2>できる時間</h2><div id="prev" aria-live="polite">' + preview() + '</div>' + b('addSlots', 'この時間で作る', 'main') + '<p class="sub">日によって時間が違うときは、日を分けて作ってください。</p>';
+    },
     made: function (t) { return '<h1>' + esc(t.x) + '</h1><p>ぜんぶで' + S.slots.length + '家庭分の時間があります。</p>' + b('home', 'これでよい。次へ', 'main') + b('make', '別の日・時間も加える') + b('go', '日程表で確かめる', '', 'board'); },
     board: function () {
       return '<h1>日程表</h1>' + (S.slots.length ? '<p>押すと、変更できます。</p>' : '<p>まだ日程がありません。</p>') + byDay(S.slots).map(function (d) { return '<h2>' + esc(KD.day(d[0])) + '</h2>' + d[1].map(function (s) { var a = at(s.id); return row('go', 'slot', esc(s.start + ' 〜 ' + s.end), a ? esc(fam(a.family).name) + 'さん' : s.closed ? '使わない' : '空き', a ? (a.status === 'confirmed' ? '<em>決定</em>' : '<em>仮</em>') : '', cls(a), s.id); }).join(''); }).join('') + b('make', '日にち・時間を加える');
@@ -631,7 +657,7 @@ function mountAdmin(root, api, opt) {
     else toast('決定しました');
     if (!ch.length) { home(); if (facts().now < 5) go('step', null, '5'); }
   }
-  root.oninput = function (e) { dirty = true; var i = e.target.id || ''; if (i.slice(0, 2) === 'g-') gen[i.slice(2)] = e.target.value; if (i === 'q' && !e.isComposing) find(e.target.value); };
+  root.oninput = function (e) { dirty = true; var i = e.target.id || ''; if (i.slice(0, 2) === 'g-') { gen[i.slice(2)] = i === 'g-len' ? e.target.value.normalize('NFKC').trim() : e.target.value; var pv = root.querySelector('#prev'); if (pv) pv.innerHTML = preview(); } if (i === 'q' && !e.isComposing) find(e.target.value); };
   function find(v) { q = v; draw(); var n = root.querySelector('#q'); if (n) { n.focus(); n.setSelectionRange(v.length, v.length); } }
   function comp(e) { if (e.target.id === 'q') find(e.target.value); } root.addEventListener('compositionend', comp);
   root.onclick = async function (e) {
@@ -644,7 +670,14 @@ function mountAdmin(root, api, opt) {
     if (a === 'day') { i = gen.dates.indexOf(id); if (i < 0) gen.dates.push(id); else gen.dates.splice(i, 1); gen.dates.sort(); return draw(); }
     if (a === 'daysok') return gen.dates.length ? go('make2') : toast('日にちを押してください');
     if (a === 'seg') { gen[id] = +x; return draw(); }
-    if (a === 'addSlots') { ds = Object.assign({}, gen); r = await act('addSlots', ds); if (r) { home(); go('made', null, r.added ? r.added + '家庭分の時間を作りました' : 'その時間は、もう作ってあります'); } return; }
+    if (a === 'band') { gen[id] = !gen[id]; return draw(); }
+    if (a === 'len') { gen.own = id === 'own'; gen.len = gen.own ? '' : +id; draw(); if (gen.own) root.querySelector('#g-len').focus(); return; }
+    if (a === 'addSlots') {
+      ds = plan(); if (ds.err) return toast(ds.err);
+      var made = 0, list = bands(), days = gen.dates.slice();
+      for (i = 0; i < list.length; i++) { r = await act('addSlots', Object.assign({ dates: days }, list[i])); if (!r) return; made += r.added; }
+      home(); return go('made', null, made ? made + '家庭分の時間を作りました' : 'その時間は、もう作ってあります');
+    }
     if (a === 'basics') { ds = { sender: val('s-sender'), place: val('s-place'), deadline: val('s-deadline') }; if (root.querySelector('#s-title')) ds.title = val('s-title'); if (!ds.sender || !ds.place || !ds.deadline) return toast('3つとも入れてください'); r = await act('saveSettings', { v: ds }, '保存しました'); if (r) window.scrollTo(0, 0); return; }
     if (a === 'tpls') { ds = {}; ['tplAll', 'tplRemindAll', 'tplConfirmAll', 'tplAsk', 'tplAgain', 'tplConfirm'].forEach(function (k) { ds[k] = val('s-' + k); }); return act('saveSettings', { v: ds }, '保存しました'); }
     if (a === 'copyAll' || a === 'copyOne') { ds = a === 'copyAll' ? text(id) : clean(KD.message(S, fam(id.split('/')[0]), id.split('/')[1], opt.base).body); if (await copyText(ds)) { copied = id; draw(); toast('コピーしました。LINEに貼り付けてください'); } else { toast('コピーできませんでした。文を長押ししてコピーしてください'); root.querySelectorAll('details').forEach(function (d) { d.open = true; }); } return; }
