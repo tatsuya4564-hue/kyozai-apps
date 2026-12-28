@@ -29,3 +29,10 @@
 | chikyugi | 世界地理 地球儀（78bbcd2f-c210-4333-bb31-a996842e3556） |
 | benkyokku | ベンキョック 縦スワイプ学習（95812f39-369c-468d-acdd-6fbef0bae07e）。サーバーなしのデモモード（記録は端末に保存） |
 | juken-print | 受験プリント印刷アプリ（9a932ea6-5281-43d7-880b-f63fde278ce3）。ページ画像（pages/・thumbs/）も同じフォルダに置く。中身の元データとページ生成は別管理（画像を差しかえて更新） |
+
+## 懇談会の日程（apps/kondan・kondan）
+- アーティファクトではなく、`tools/kondan/src/` を直して `python3 tools/kondan/src/build.py` で作る。**`apps/kondan/index.html` と `kondan/index.html` は手で直さない**
+- `apps/kondan/` … 塾の画面（一覧から開く）。練習はだれでも可。本番は合言葉が必要で、名簿と回答は合言葉がないと取り出せない
+- `kondan/` … 保護者の画面。LINEで送ったリンクからだけ開く。一覧へのリンクは置かない
+- データはGoogleスプレッドシート（Apps Script のコードは `tools/kondan/Code.gs.txt`）。つなぎ先は `tools/kondan/src/DEP.txt`（公開されてよいID）。**合言葉・名簿・回答はこのリポジトリに入れない**
+- 試験: `node tools/kondan/test/core.test.js`、`node tools/kondan/test/e2e.js`（Playwright。DEP=DEP-1_x で build したものを使う）
