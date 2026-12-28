@@ -11,15 +11,22 @@ var TABS = {
 var NUMS = { closed: 1, none: 1, at: 1, asked: 1, told: 1, seen: 1 };
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('懇談会アプリ').addItem('はじめの設定・合言葉を見る', 'setup').addToUi();
+  SpreadsheetApp.getUi().createMenu('懇談会アプリ').addItem('はじめの設定・開くリンクを作る', 'setup').addToUi();
+}
+var APP = 'https://tatsuya4564-hue.github.io/kyozai-apps/apps/kondan/';
+// 押すだけで本番が開くリンクを、シート「開くリンク」に書く
+function writeLink() {
+  var P = PropertiesService.getScriptProperties(); if (!P.getProperty('ADMIN')) P.setProperty('ADMIN', newCode_());
+  var ss = book_(), sh = ss.getSheetByName('開くリンク') || ss.insertSheet('開くリンク', 0);
+  sh.getRange(1, 1, 3, 1).setValues([['懇談会アプリを開くリンク（使う人にだけ、LINEなどで送ってください）'], [APP + '#k-' + P.getProperty('ADMIN')], ['このリンクを開くと、名簿と回答が見えます。保護者には送らないでください。']]);
+  sh.setColumnWidth(1, 700);
 }
 function setup() {
-  var P = PropertiesService.getScriptProperties();
-  if (!P.getProperty('ADMIN')) P.setProperty('ADMIN', newCode_());
   MailApp.getRemainingDailyQuota(); // メール送信の許可をここで一緒にもらう
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try { var ss = book_(), S = KD.init(load_(ss), env_(ss)); save_(ss, S, null); } finally { lock.releaseLock(); }
-  SpreadsheetApp.getUi().alert('合言葉\n\n' + P.getProperty('ADMIN') + '\n\n教材アプリの「懇談会」を最初に開いたときに入れます。ほかの人には見せないでください。');
+  writeLink();
+  SpreadsheetApp.getUi().alert('シート「開くリンク」に、アプリを開くリンクを書きました。');
 }
 function doGet() { return ContentService.createTextOutput('懇談会アプリの受付は動いています。'); }
 function doPost(e) {

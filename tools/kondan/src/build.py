@@ -10,7 +10,7 @@ def page(title,js,extra=''):
     assert '</script' not in js
     return f'<!DOCTYPE html>\n<html lang="ja"><head>{extra}\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<title>{title}</title>\n<style>\n{css}</style></head>\n<body><div id="app"></div>\n<script>\n{js}\n</script></body></html>\n'
 priv='<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">'
-site='<link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="教材アプリ"><meta name="theme-color" content="#ffd338">'
+site='<link rel="apple-touch-icon" href="../../icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="懇談会"><meta name="theme-color" content="#ffd338">'
 sw='\nif("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(function(){});'
 W('kondan/index.html',page('懇談会の日程',core+ui+R('parent.js')+R('boot-parent.js'),priv))
 W('apps/kondan/index.html',page('懇談会の日程',"var DEP = '"+dep+"';\n"+core+ui+R('parent.js')+R('admin.js')+R('practice.js')+R('boot-admin.js')+sw,site+priv))

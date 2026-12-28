@@ -32,7 +32,7 @@
 
 ## 懇談会の日程（apps/kondan・kondan）
 - アーティファクトではなく、`tools/kondan/src/` を直して `python3 tools/kondan/src/build.py` で作る。**`apps/kondan/index.html` と `kondan/index.html` は手で直さない**
-- `apps/kondan/` … 塾の画面（一覧から開く）。練習はだれでも可。本番は合言葉が必要で、名簿と回答は合言葉がないと取り出せない
+- `apps/kondan/` … 塾の画面（一覧から開く）。練習はだれでも可。本番は専用リンク（`#k-合言葉`）から開く。リンクはスプレッドシートのシート「開くリンク」にある。合言葉なしでは名簿と回答は取り出せない。iPhoneのホーム画面から直接開けるように、このページには manifest を付けない
 - `kondan/` … 保護者の画面。LINEで送ったリンクからだけ開く。一覧へのリンクは置かない
 - データはGoogleスプレッドシート（Apps Script のコードは `tools/kondan/Code.gs.txt`）。つなぎ先は `tools/kondan/src/DEP.txt`（公開されてよいID）。**合言葉・名簿・回答はこのリポジトリに入れない**
 - 試験: `node tools/kondan/test/core.test.js`、`node tools/kondan/test/e2e.js`（Playwright。DEP=DEP-1_x で build したものを使う）

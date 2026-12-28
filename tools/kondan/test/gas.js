@@ -2,6 +2,7 @@
 const vm=require('vm'),fs=require('fs'),crypto=require('crypto'),path=require('path');
 module.exports=function(){const sheets={},props={},cache={},sent=[],alerts=[];
  class Sh{constructor(){this.d=[]}getLastRow(){return this.d.length}getMaxRows(){return Math.max(1000,this.d.length)}insertRowsAfter(){}
+  setColumnWidth(){}
   getRange(r,c,h,w){const t=this;const o={setNumberFormat(){return o},setValues(v){if(v.length!==h||v.some(x=>x.length!==w))throw Error('範囲の形が違う');v.forEach((x,i)=>{while(t.d.length<r+i)t.d.push([]);t.d[r-1+i]=x.map(y=>{if(/^=/.test(y))throw Error('計算式になる');return String(y).replace(/^'/,'')})});return o},
    getDisplayValues(){return Array.from({length:h},(_,i)=>Array.from({length:w},(_,j)=>(t.d[r-1+i]||[])[c-1+j]??''))},clearContent(){t.d.splice(r-1,h)}};return o}}
  const ss={getId:()=>'ID',getSheetByName:n=>sheets[n]||null,insertSheet:n=>sheets[n]=new Sh()};

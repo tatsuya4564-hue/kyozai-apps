@@ -1,5 +1,5 @@
 // 塾の画面。スマホやパソコンが苦手な人が使う。1つの画面で、することは1つ。
-// opt = { base: 保護者ページのリンクの前半, demo, sample(): 練習用の回答を入れる, home: 一覧へのリンク, onAuth, code }
+// opt = { base: 保護者ページのリンクの前半, demo, sample(): 練習用の回答を入れる, home: 一覧へのリンク, onAuth, handover: 使う人に渡すリンク }
 function mountAdmin(root, api, opt) {
   var S = null, today = '', dead = false, seq = 0, dirty = false, copied = '', q = '', sel = null, F = {};
   var stack = [{ p: 'home' }], gen = null;
@@ -126,7 +126,7 @@ function mountAdmin(root, api, opt) {
     addfam: function () { return '<h1>名簿に人を加える</h1><label><span>お子さまの名前</span><input id="n-name" placeholder="例：山田 花子"></label><label><span>学年</span><input id="n-grade" placeholder="例：小4"></label>' + b('addOne', '加える', 'main') + '<div class="menu"><details><summary>まとめて入れる</summary><p>1行に1人、名前と学年を書きます。表から貼り付けてもかまいません。</p><textarea id="n-many" rows="7" aria-label="名簿" placeholder="山田 花子、小4&#10;佐藤 太郎、小3"></textarea>' + b('addMany', 'まとめて加える') + '</details></div>'; },
     set: function () {
       var g = S.settings, T = [['tplAll', '全員への案内'], ['tplRemindAll', '全員へのもう一度のお願い'], ['tplConfirmAll', '全員への決定のお知らせ'], ['tplAsk', '1家庭への案内'], ['tplAgain', '1家庭へ、ほかの時間を聞く文'], ['tplConfirm', '1家庭への決定のお知らせ']];
-      return '<h1>設定</h1><label><span>懇談会の名前</span><input id="s-title" value="' + esc(g.title) + '"></label>' + basics() + b('basics', '保存する', 'main') + '<div class="menu"><details><summary>LINEで送る文を直す</summary><p class="sub">{ } の中は自動で入ります。{URL} と {日時} は消さないでください。</p>' + T.map(function (t) { return '<label><span>' + t[1] + '</span><textarea id="s-' + t[0] + '" rows="9">' + esc(g[t[0]]) + '</textarea></label>'; }).join('') + b('tpls', '文を保存する') + '</details>' + (opt.demo ? '' : '<details><summary>メールを試す</summary><p>メールアドレスが分かる家庭には、決定したときにメールも自動で届きます。</p><label><span>自分のメールアドレス</span><input id="mailto" type="email"></label>' + b('testMail', '試しに送る') + '</details>') + (opt.code ? '<details><summary>ほかのスマホでも使う</summary><p>そのスマホで教材アプリの「懇談会」を開き、この合言葉を入れます。名簿が見えるので、使う人にだけ教えてください。</p><p class="num" style="font-size:30px">' + esc(opt.code) + '</p></details>' : '') + '<details><summary>次の懇談会を始める</summary><p>いまの日程と回答を空にします。名簿と文は残ります。</p>' + b('newEvent', '次の懇談会を始める', 'danger') + '</details></div>';
+      return '<h1>設定</h1><label><span>懇談会の名前</span><input id="s-title" value="' + esc(g.title) + '"></label>' + basics() + b('basics', '保存する', 'main') + '<div class="menu"><details><summary>LINEで送る文を直す</summary><p class="sub">{ } の中は自動で入ります。{URL} と {日時} は消さないでください。</p>' + T.map(function (t) { return '<label><span>' + t[1] + '</span><textarea id="s-' + t[0] + '" rows="9">' + esc(g[t[0]]) + '</textarea></label>'; }).join('') + b('tpls', '文を保存する') + '</details>' + (opt.demo ? '' : '<details><summary>メールを試す</summary><p>メールアドレスが分かる家庭には、決定したときにメールも自動で届きます。</p><label><span>自分のメールアドレス</span><input id="mailto" type="email"></label>' + b('testMail', '試しに送る') + '</details>') + (opt.handover ? '<details><summary>ほかのスマホでも使う</summary><p>専用のリンクを、使う人にLINEなどで送ります。押すだけで開けます。</p>' + b('handover', 'リンクをコピーする') + '<div class="warn"><p>名簿と回答が見えるリンクです。<b>保護者には送らないでください。</b></p></div></details>' : '') + '<details><summary>次の懇談会を始める</summary><p>いまの日程と回答を空にします。名簿と文は残ります。</p>' + b('newEvent', '次の懇談会を始める', 'danger') + '</details></div>';
     }
   };
   function draw() {
@@ -163,6 +163,7 @@ function mountAdmin(root, api, opt) {
     if (a === 'basics') { ds = { sender: val('s-sender'), place: val('s-place'), deadline: val('s-deadline') }; if (root.querySelector('#s-title')) ds.title = val('s-title'); if (!ds.sender || !ds.place || !ds.deadline) return toast('3つとも入れてください'); r = await act('saveSettings', { v: ds }, '保存しました'); if (r) window.scrollTo(0, 0); return; }
     if (a === 'tpls') { ds = {}; ['tplAll', 'tplRemindAll', 'tplConfirmAll', 'tplAsk', 'tplAgain', 'tplConfirm'].forEach(function (k) { ds[k] = val('s-' + k); }); return act('saveSettings', { v: ds }, '保存しました'); }
     if (a === 'copyAll' || a === 'copyOne') { ds = a === 'copyAll' ? text(id) : clean(KD.message(S, fam(id.split('/')[0]), id.split('/')[1], opt.base).body); if (await copyText(ds)) { copied = id; draw(); toast('コピーしました。LINEに貼り付けてください'); } else { toast('コピーできませんでした。文を長押ししてコピーしてください'); root.querySelectorAll('details').forEach(function (d) { d.open = true; }); } return; }
+    if (a === 'handover') return toast(await copyText(opt.handover) ? 'コピーしました。使う人にだけ送ってください' : 'コピーできませんでした');
     if (a === 'announce') { if (!await sure('LINEで送りましたか？', '送り終わっていたら「はい」を押してください。', 'はい、送りました')) return; r = await act('announce', { kind: id }); if (r) home(); return; }
     if (a === 'sample') { await opt.sample(); return act('state', {}, '見本の回答が入りました'); }
     if (a === 'confirm') return confirmAll();
