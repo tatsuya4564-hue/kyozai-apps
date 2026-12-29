@@ -2,7 +2,7 @@
 <html lang="ja"><head><link rel="apple-touch-icon" href="../../icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="懇談会"><meta name="theme-color" content="#ffd338"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>懇談会の日程</title>
+<title>懇談会（本番）</title>
 <style>
 :root{color-scheme:light;--ink:#111a26;--sub:#475264;--line:#b9c1cd;--head:#ffd338;--soft:#fff6d2;--blue:#1552b8;--pale:#e6eefc;--red:#b3201a}
 *{box-sizing:border-box;min-width:0}
@@ -41,6 +41,7 @@ details{margin:16px 0}summary{cursor:pointer;font-weight:700;color:var(--blue);m
 dialog{border:0;border-radius:20px;padding:22px 18px;width:min(560px,calc(100vw - 24px));max-height:90dvh;overflow:auto;background:#fff;color:var(--ink)}dialog::backdrop{background:#000a}dialog h1{font-size:25px}
 .toast{position:fixed;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;background:var(--ink);color:#fff;border-radius:16px;padding:16px 18px;z-index:9;font-weight:700;text-align:center;box-shadow:0 4px 18px #0005}
 .busy{opacity:.55;pointer-events:none}@media(max-width:350px){h1{font-size:27px}.kd .seg button{font-size:18px}}
+.kd a.btn{display:flex;align-items:center;justify-content:center;min-height:64px;padding:12px 18px;border:2px solid var(--blue);border-radius:16px;background:#fff;color:var(--blue);font-size:21px;font-weight:700;text-decoration:none}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -722,38 +723,6 @@ function mountAdmin(root, api, opt) {
   act('state');
   return function () { dead = true; clearInterval(timer); removeEventListener('popstate', pop); document.removeEventListener('visibilitychange', sync); };
 }
-// 練習。サーバーを使わず、ブラウザの中だけで動く。閉じると消える
-function startPractice(done, exit) {
-  var n = 0, tries = {}, S = {}, stop = null, who = '';
-  function iso(d) { return new Date(Date.now() + 9 * 3600e3 + d * 864e5).toISOString().slice(0, 10); }
-  function env() { return { now: Date.now() + n, id: function () { return 'x' + Date.now().toString(36) + (++n); }, token: function () { return 'demo' + Math.random().toString(36).slice(2).padEnd(14, '0') + (++n); }, quota: function () { return 100; }, mail: function () { }, tries: function (k, a) { return tries[k] = (tries[k] || 0) + a; } }; }
-  async function api(q) { return JSON.parse(JSON.stringify(KD.handle(S, JSON.parse(JSON.stringify(q)), env(), true))); }
-  function A(d, q) { var r = KD.handle(S, Object.assign({ side: 'admin', 'do': d }, q), env(), true); if (!r.ok) throw Error(r.error); }
-  A('saveSettings', { v: { title: '保護者懇談会', place: '教室', sender: '見本教室', deadline: iso(10) } });
-  A('addFamilies', { list: ['青木 そら,小3', '石井 はる,小4', '上野 りん,小2', '江口 ゆうと,小5', '大西 めい,小1', '加藤 そうた,小4', '木村 あおい,小3', '小林 みなと,小6'].map(function (x) { x = x.split(','); return { name: x[0], grade: x[1] }; }) });
-  async function sample() {
-    // 1回目は4家庭だけ答える。残りは2回目（先に決定された時間は、本番と同じで選べない）
-    var pat = [[0, 1], [0], [1, 2, 3], [0, 1, 2], [4, 5, 6], [4], [3, 7, 8], [5, 6, 9]], all = S.slots.map(function (x) { return x.id; });
-    S.families.map(function (f, i) { return [f, i]; }).filter(function (x) { return !S.replies.some(function (r) { return r.family === x[0].id; }) && !S.assigns.some(function (a) { return a.family === x[0].id; }); }).slice(0, 4).forEach(function (x) {
-      var free = S.slots.filter(function (s) { return !s.closed && !S.assigns.some(function (a) { return a.slot === s.id && a.status !== 'auto'; }); }).map(function (s) { return s.id; });
-      var ok = (pat[x[1]] || [x[1]]).map(function (k) { return all[k % all.length]; }).filter(function (v, k, a) { return free.indexOf(v) >= 0 && a.indexOf(v) === k; }); if (!ok.length) ok = free.slice(0, 2);
-      n++; KD.handle(S, { side: 'parent', 'do': 'reply', t: x[0].token, ok: ok, first: ok[0], none: !ok.length }, env(), false);
-    });
-  }
-  function show(w) {
-    who = w; if (stop) { stop(); stop = null; } document.body.innerHTML = '<div class="prac"><span>' + (w ? '練習中：保護者のスマホ' : '練習中：本物の保護者には届きません') + '</span><button type="button">' + (w ? '塾の画面に戻る' : '保護者の画面を見る') + '</button></div><div id="app"></div>' + (w || !exit ? '' : '<div class="kd"><main style="padding-top:0;margin-top:-90px"><button type="button" id="p-exit">練習を終わる</button></main></div>');
-    var r = document.getElementById('app'); scrollTo(0, 0); document.querySelector('.prac button').onclick = w ? function () { show(''); } : pick;
-    if (document.getElementById('p-exit')) document.getElementById('p-exit').onclick = function () { if (stop) stop(); exit(); };
-    if (w) mountParent(r, api, w); else stop = mountAdmin(r, api, { base: 'demo:', demo: true, home: done, sample: sample });
-  }
-  async function pick() {
-    if (!S.slots.length) return toast('先に、日にちと時間を決めてください');
-    var r = await ask('<h1>どの保護者の画面を見ますか？</h1><button value="all" class="main">LINEのリンクを開いたところ</button>' + S.families.map(function (f) { return '<button value="' + esc(f.id) + '">' + esc(f.name) + 'さん</button>'; }).join('') + '<button value="">やめる</button>');
-    if (!r.v) return; if (r.v === 'all') { try { localStorage.removeItem('kondan-' + S.settings.share); } catch (e) { } return show('all-' + S.settings.share); }
-    show(S.families.find(function (f) { return f.id === r.v; }).token);
-  }
-  show('');
-}
 (function () {
   var K = 'kondan-admin', HOME = '../../', code = '', stop = null;
   try { code = localStorage.getItem(K) || ''; } catch (e) { }
@@ -767,11 +736,10 @@ function startPractice(done, exit) {
   }
   function first(msg) {
     var r = app(); window.scrollTo(0, 0);
-    r.innerHTML = '<div class="kd"><div class="bar"><a href="' + HOME + '">◀ 一覧</a><b>懇談会の日程</b></div><main><h1>懇談会の日時を決めるアプリ</h1><p>保護者の希望を集めて、重ならないように日時を決めます。初めての方は、練習から始めてください。</p><button type="button" id="c-try"' + (DEP ? '' : ' class="main"') + '>練習してみる</button>' + (DEP ? '<h2>本番で使う</h2><p>LINEなどで届いた<b>専用のリンク</b>を押して開いてください。</p><details' + (msg ? ' open' : '') + '><summary>合言葉で開く</summary><label><span>合言葉</span><input id="c-code" autocomplete="off" autocapitalize="none" value=""></label><p class="err" role="alert">' + esc(msg || '') + '</p><button type="button" class="main" id="c-go">始める</button></details>' : '<p class="sub">本番用は、いま準備中です。</p>') + '</main></div>';
-    document.getElementById('c-try').onclick = function () { startPractice(HOME, function () { first(); }); };
-    if (DEP) document.getElementById('c-go').onclick = function () { var v = document.getElementById('c-code').value.normalize('NFKC').replace(/[\s-]/g, '').toLowerCase(); if (!v) return toast('合言葉を入れてください'); code = v; try { localStorage.setItem(K, v); } catch (e) { } live(); };
+    r.innerHTML = '<div class="kd"><div class="bar"><a href="' + HOME + '">◀ 一覧</a><b>懇談会（本番）</b></div><main><h1>専用のリンクから開いてください</h1><p>LINEなどで届いた<b>専用のリンク</b>を押すと、すぐに使えます。一度開けば、次からはここを開くだけで使えます。</p><details' + (msg ? ' open' : '') + '><summary>合言葉で開く</summary><label><span>合言葉</span><input id="c-code" autocomplete="off" autocapitalize="none" value=""></label><p class="err" role="alert">' + esc(msg || '') + '</p><button type="button" class="main" id="c-go">始める</button></details><div class="menu"><p>使い方をためしたい方は、練習用のアプリへどうぞ。</p><a class="btn" href="../kondan-renshu/">練習用のアプリを開く</a></div></main></div>';
+    document.getElementById('c-go').onclick = function () { var v = document.getElementById('c-code').value.normalize('NFKC').replace(/[\s-]/g, '').toLowerCase(); if (!v) return toast('合言葉を入れてください'); code = v; try { localStorage.setItem(K, v); } catch (e) { } live(); };
   }
-  if (DEP && code) live(); else first();
+  if (code) live(); else first();
 })();
 
 if("serviceWorker"in navigator)navigator.serviceWorker.register("../../sw.js").catch(function(){});

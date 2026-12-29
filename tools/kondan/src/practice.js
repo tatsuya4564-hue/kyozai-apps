@@ -17,7 +17,7 @@ function startPractice(done, exit) {
     });
   }
   function show(w) {
-    who = w; if (stop) { stop(); stop = null; } document.body.innerHTML = '<div class="prac"><span>' + (w ? '練習中：保護者のスマホ' : '練習中：本物の保護者には届きません') + '</span><button type="button">' + (w ? '塾の画面に戻る' : '保護者の画面を見る') + '</button></div><div id="app"></div>' + (w || !exit ? '' : '<div class="kd"><main style="padding-top:0;margin-top:-90px"><button type="button" id="p-exit">練習を終わる</button></main></div>');
+    who = w; if (stop) { stop(); stop = null; } document.body.innerHTML = '<div class="prac"><span>' + (w ? '練習用：保護者のスマホ' : '練習用：本物の保護者には届きません') + '</span><button type="button">' + (w ? '塾の画面に戻る' : '保護者の画面を見る') + '</button></div><div id="app"></div>' + (w || !exit ? '' : '<div class="kd"><main style="padding-top:0;margin-top:-90px"><button type="button" id="p-exit">はじめからやり直す</button></main></div>');
     var r = document.getElementById('app'); scrollTo(0, 0); document.querySelector('.prac button').onclick = w ? function () { show(''); } : pick;
     if (document.getElementById('p-exit')) document.getElementById('p-exit').onclick = function () { if (stop) stop(); exit(); };
     if (w) mountParent(r, api, w); else stop = mountAdmin(r, api, { base: 'demo:', demo: true, home: done, sample: sample });
